@@ -19,6 +19,18 @@ When the user invokes `/checkpoint`, persist the session in five writes and a gi
 
 ---
 
+## Step 0b: Read the inbox
+
+If `conductor/inbox.md` has entries (dated notes from chat agents on the phone or in the vault), read them now. Treat each as a report from this session and route it in the steps below: live state → pulse, what happened → relay, a lesson → Step 3 (a behavioral one counts as approved only if the human wrote it), a decision → ADR only if the human approved it, otherwise a 📋 Next-queue line. After Step 5, empty the file back to its two header lines:
+
+```markdown
+# Inbox
+
+Notes from chat agents, waiting for the next /checkpoint.
+```
+
+---
+
 ## Step 1: REWRITE `conductor/pulse.md` — never append
 
 Rewrite the file from scratch. **State only, cap ~60 lines.** Exactly these sections:
@@ -94,12 +106,32 @@ No sweep, no batch quiz, no "while we're here". Nothing proposed → skip.
 
 ## Step 6: Fold to main
 
-1. Stage the state: `git add conductor/`
-2. Commit: `checkpoint: {≤50-char summary}`
-3. If on a work branch, bring the checkpoint commit to `main` (merge or cherry-pick per repo convention) — shared truth lives on `main`.
-4. `git push origin main` when a remote exists; skip silently otherwise. If the push fails (no network, no credentials), don't retry and don't touch the remote config — report it in Step 7 and leave the push to the human.
+Shared truth lives on `main`. **Cloud session** (`CLAUDE_CODE_REMOTE=true`, e.g. a project thread): do step 1, then push the current branch (`git push -u origin HEAD`) and stop — no fold to `main`; the pull request carries the checkpoint there. Put the relay entry's story in the PR body as well. **Own-repo conductor:** if `conductor/.git` exists, `conductor/` is its own (usually private) repo and the parent ignores it: run every step below inside it (`git -C conductor …`, paths relative to `conductor/`).
 
-**Own-repo conductor:** if `conductor/.git` exists, `conductor/` is its own (usually private) repo and the parent repo ignores it. Run steps 1–2 inside it (`git -C conductor add -A`, `git -C conductor commit`), skip step 3, and push with `git -C conductor push` when it has a remote (same rule if it fails).
+1. **Stage by pathspec, never the whole folder.** The set is: every file this checkpoint wrote (pulse, relay, archive, rules, `tracks.md`, track plans, ADRs, `index.md`, `inbox.md`) **plus** the files `/conductor` listed under **Edited outside Code** at boot (phone and vault edits). Anything else changed in `conductor/` since boot is the human's live work: leave it out and name it in Step 7.
+
+   ```bash
+   git add -- <files>
+   git commit -m "checkpoint: {≤50-char summary}" -- <files>
+   ```
+
+2. **Fetch first:** `git fetch origin main` (skip silently without a remote named `origin`; if it fails, skip the push in step 4 and report it).
+
+3. **Bring the commit to `main`:**
+   - **On `main`:** if `origin/main` is ahead, `git merge --no-edit origin/main` — never rebase. If only `pulse.md` conflicts, keep yours (`git checkout --ours conductor/pulse.md`): it was just rewritten from live state. If `relay.md` conflicts, keep both sides' entries, newest first. Any other conflict: `git merge --abort`, stop, and report it.
+   - **On a work branch or in a worktree:** cherry-pick the checkpoint commit onto `main` where `main` is checked out, never merge the branch (that would pull unfinished code onto `main`):
+
+     ```bash
+     sha=$(git rev-parse HEAD)
+     wt=$(git worktree list --porcelain | awk '/^worktree /{p=substr($0,10)} $0=="branch refs/heads/main"{print p}')
+     if [ -z "$wt" ]; then wt=$(mktemp -d)/main; git worktree add -q "$wt" main; tmp=1; fi
+     git -C "$wt" merge --ff-only -q origin/main 2>/dev/null   # catch up when it can fast-forward
+     git -C "$wt" cherry-pick "$sha" || { git -C "$wt" cherry-pick --abort; echo "conflict: checkpoint stays on the branch"; }
+     ```
+
+     On a conflict, stop and report it; the checkpoint commit stays safe on the branch. Remove a temporary worktree afterwards (`git worktree remove "$wt"`).
+
+4. `git push origin main` when a remote exists. If the push fails (no network, no credentials), don't retry and don't touch the remote config — report it in Step 7 and leave the push to the human.
 
 ---
 
@@ -107,8 +139,9 @@ No sweep, no batch quiz, no "while we're here". Nothing proposed → skip.
 
 ```text
 ✅ Checkpoint {YYYY-MM-DD HH:MM}
-- pulse rewritten ({N} lines) · relay +1 ({M} entries)
+- pulse rewritten ({N} lines) · relay +1 ({M} entries) · inbox folded: {N entries, or "empty"}
 - lessons graduated: {T technical / B behavioral, or "none"}
 - ADRs: {titles, or "none"} · tracks: {ids, or "none"}
-- folded to main: {yes/no} · pushed: {yes / no remote / failed — run `git push`}
+- folded to main: {yes / conflict, stays on branch} · pushed: {yes / no remote / failed — run `git push`}
+- left out (your live edits): {files, or omit the line}
 ```

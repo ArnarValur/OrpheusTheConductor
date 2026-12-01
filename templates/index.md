@@ -11,13 +11,14 @@
 
 - [Pulse](./pulse.md) — live state · written by `/checkpoint` only, rewritten whole (init creates it)
 - [Relay](./relay.md) — session story; boot reads the last entry · written by `/checkpoint` only, one entry per session (init writes the first)
-- [Tracks](./tracks.md) — one line per track · written by `/new-track` (adds) and `/checkpoint` (refreshes, moves to Done) (init creates it)
-- [Workflow](./workflow.md) — the two laws + task lifecycle · written by the human (init creates it; an upgrade may insert the two laws)
+- [Tracks](./tracks.md) — one line per track; boot reads `## Active` only · written by `/new-track` (adds) and `/checkpoint` (refreshes, moves to Done) (init creates it)
+- [Workflow](./workflow.md) — boot reads `## The Two Laws` only; the task lifecycle loads when work starts · written by the human (init creates it; an upgrade may insert the two laws)
 - Behavioral rules — `agent-rules/behavioral.md` _(lazy)_ · written by `/checkpoint`, only with the human's approval
-- Glossary — `context.md` _(lazy)_ · written by `/grill` and `/new-track`, approved terms only (a brownfield init may seed it)
+- Inbox — `inbox.md` _(lazy)_ · chat agents append dated notes; `/checkpoint` folds them in and empties it
 
 ## Warm — when work enters the domain
 
+- Glossary — `context.md` _(lazy)_ — naming, specs, domain questions · written by `/grill` and `/new-track`, approved terms only (a brownfield init may seed it)
 - Track plans — `tracks/<domain>/<track-id>/plan.md` (+ `spec.md`) · written by `/new-track` (creates), the working session (ticks tasks), `/checkpoint` (updates)
 - Decisions — `adr/` (load by domain, never wholesale) · written by `/grill`, `/new-track` and `/checkpoint`, only for decisions proposed and approved in-session
 - Technical rules — `agent-rules/technical.md` _(lazy)_ · written by `/checkpoint`

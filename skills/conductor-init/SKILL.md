@@ -21,6 +21,7 @@ Copy this checklist into your reply and tick it as you go:
 - [ ] Step 1b  Existing conductor/ → references/upgrade.md (refresh or upgrade) → report, halt
 - [ ] Steps 2–13  No conductor/ → references/fresh-init.md
 - [ ] Step 11b Emit the commands (both paths, below)
+- [ ] Step 11c Boot hook for cloud sessions (both paths, below)
 - [ ] Step 13b Vault link (both paths, below)
 - [ ] Step 13c Secrets ignore (both paths, below)
 ```
@@ -76,6 +77,29 @@ This gives the repo `/conductor` (boot: hot set only, warm-load table, ~10-line 
 - No plugin-root path, no mention of the Orpheus plugin, no file init does not emit.
 - No static live-state — instructions say "enumerate live".
 - `/checkpoint` carries no `disable-model-invocation` lock and no wording that limits when Claude may run it.
+
+## Step 11c: Boot hook for cloud sessions
+
+The plugin is not installed in cloud sessions (claude.ai project threads, Claude Code on the web), so the repo carries its own SessionStart hook. Locally it prints one reminder line; in a cloud session (`CLAUDE_CODE_REMOTE=true`) it prints a read-only snapshot of the hot set plus the thread rules (work on the session's branch, ship by PR, no fold to main).
+
+1. **Hook script** — compare like Step 11b (missing → write; current → leave; differs → show the diff and ask):
+
+   ```bash
+   mkdir -p .claude/hooks
+   src="${CLAUDE_PLUGIN_ROOT}/templates/hooks/conductor-boot.sh"; dst=".claude/hooks/conductor-boot.sh"
+   [ -s "$src" ] && command cp -f "$src" "$dst.tmp" && command mv -f "$dst.tmp" "$dst" && chmod +x "$dst"
+   ```
+
+2. **`.claude/settings.json`** — if it doesn't exist, copy `${CLAUDE_PLUGIN_ROOT}/templates/hooks/settings.json`. If it exists and doesn't mention `conductor-boot.sh`, merge the hook in without touching anything else (`jq` when available: append the template's `hooks.SessionStart[0]` to `.hooks.SessionStart`), then show the human the result. Never replace an existing settings file.
+3. **`CLAUDE.md` fallback** — if `CLAUDE.md` doesn't mention `conductor/`, append (never replace):
+
+   ```markdown
+
+   ## Conductor
+   This repo keeps its plans and state in `conductor/` (Orpheus). Start a session with `/conductor` and end it with `/checkpoint`; in a cloud session, follow the snapshot printed at start (work on your branch, ship by PR).
+   ```
+
+4. Commit the three paths with a pathspec (`git commit -m "chore: conductor boot hook" -- .claude/hooks/conductor-boot.sh .claude/settings.json CLAUDE.md`), skipping any the parent repo ignores (`git check-ignore -q`). If `.claude/` is ignored, say so: cloud sessions then get only the `CLAUDE.md` line.
 
 ## Step 13b: Obsidian vault link
 

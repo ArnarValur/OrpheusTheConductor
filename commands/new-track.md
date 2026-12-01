@@ -124,7 +124,7 @@ Maintain two internal lists. **Do NOT write to disk during the interview** — o
 | List | Triggers | Example |
 |------|----------|---------|
 | **New domain terms** | A noun comes up that's not in `context.md` and seems to be a real domain concept | "`RateLimitPolicy` — a per-route configuration governing throttle behavior" |
-| **ADR candidates** | A decision satisfies all three criteria: hard to reverse, surprising without context, real trade-off | "Use token-bucket over leaky-bucket for the limiter algorithm" |
+| **ADR candidates** | A decision passes the ADR test ([conductor-writes W3](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md)) | "Use token-bucket over leaky-bucket for the limiter algorithm" |
 
 Present the drafted `spec.md` for user review and approval before writing.
 
@@ -180,50 +180,25 @@ Add ONE line under the `## Active` section — boot reads only these one-liners,
 
 ## Step 6: Domain Glossary Update
 
-For each **New domain term** accumulated in Step 4:
-
-1. If `context.md` does NOT exist, create it from `${CLAUDE_PLUGIN_ROOT}/templates/context.md` (strip the header comment) — but only once at least one term is approved.
-2. Present the proposed terms to the user as a single batch:
-   > "These terms came up during the spec interview that aren't yet in the glossary. Should I add them?"
-3. For approved terms, append rows to the `## Entities` table of `context.md`. Update the `> Last refined: {datetime}` header.
-4. If `context.md` was created this run, flip its plain-path line in `conductor/index.md` to a link (applied in Step 8).
+For the **New domain terms** accumulated in Step 4, run the glossary batch: [conductor-writes W2](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md). Ask: "These terms came up during the spec interview that aren't yet in the glossary. Should I add them?"
 
 ---
 
 ## Step 7: ADR Batch (Command-End)
 
-This is the same batching pattern as `/grill`. Runs once, at command end.
-
-1. **Filter candidates** against the three criteria (hard to reverse, surprising without context, real trade-off). Drop anything that doesn't meet all three.
-2. **Present the batch:**
-   > "These architectural decisions surfaced while specifying this track. Which should be recorded as ADRs?"
-   > {numbered list with proposed titles + 1-sentence summary}
-3. For each candidate, the user can: **approve**, **reject**, or **defer**.
-4. For each approved candidate, write `conductor/adr/{NNNN}-{short-title-kebab}.md` from `${CLAUDE_PLUGIN_ROOT}/templates/adr.md` (strip the header comment). Number sequentially from the highest existing `NNNN`.
-5. **Settled here is settled.** This batch IS the proposed-and-approved-in-session path — `/checkpoint` writes no ADRs beyond it and runs no sweep. Deferred candidates land as a line in pulse's 📋 Next queue at the next checkpoint, nothing else remembers them.
+Run the ADR batch once, at command end: [conductor-writes W3](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md). Ask: "These architectural decisions surfaced while specifying this track. Which should be recorded as ADRs?"
 
 ---
 
-## Step 8: Index Touch (static map — no sync ceremony)
+## Step 8: Index Touch
 
-`conductor/index.md` is a **static** Hot/Warm/Cold map. The only permitted touch: when a lazy file listed as a plain path came into existence this command (`context.md`), flip that one line into a markdown link. ADRs need nothing — `adr/` is already listed under Warm.
-
-Never append new sections, never scan for drift, never write a dead link.
+If `context.md` was created this run: [conductor-writes W4](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md).
 
 ---
 
 ## Step 9: Git Commit
 
-Stage and commit:
-
-```bash
-git add conductor/
-git commit -m "track: create {track_id} ({N glossary terms}, {M ADRs})"
-```
-
-If `conductor/.git` exists, `conductor/` is its own repo: use `git -C conductor add -A` and `git -C conductor commit` instead, then `git -C conductor push` when it has a remote. If the push fails (no network, no credentials), don't retry — say so in Step 10.
-
-If neither glossary nor ADRs were touched, simplify the message: `track: create {track_id}`.
+Commit only what this run wrote (the track folder, `tracks.md`, `context.md`, new ADR files, `index.md`): [conductor-writes W5](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md). Message: `track: create {track_id} ({N glossary terms}, {M ADRs})`, or `track: create {track_id}` when neither glossary nor ADRs were touched.
 
 ---
 
@@ -247,10 +222,9 @@ Tell the user:
 
 ## Session Behavior
 
-- Ask every multiple-choice question and confirmation with `AskUserQuestion`; fall back to plain-text options only if the tool is unavailable.
+- Ask questions per [conductor-writes W1](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md).
 - `/new-track` writes only the new track folder, `tracks.md` (one line under `## Active`), approved glossary terms, approved ADRs, and the one-line link flip in `index.md` (Step 8). Never `pulse.md` or `relay.md` — those belong to `/checkpoint`.
 
 ## Gotchas
 
 - **The one-liner's pointer must include the domain** — `→ tracks/{domain}/{track_id}/plan.md`. Boot and the drift watchdog follow that exact path; a pointer without the domain reads as a missing plan.
-- **Deferred ADR candidates are not saved anywhere yet.** They reach the repo only when `/checkpoint` writes them into pulse's Next queue — say so in the confirm.
