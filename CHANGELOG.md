@@ -2,6 +2,10 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.8.0 — 2026-12-01
+- **Captain line.** Pulse gets one header line, `> **Captain:** 🔴/🟡/⚪ …`: what needs the human, if anything. 🔴 the work cannot move until they act, 🟡 when they have time, ⚪ nothing. `/checkpoint` derives it from Blockers, Next queue and open PRs, and never asks.
+- **Fleet board.** New `/checkpoint` Step 6b writes this project's row in `Fleet.md` at the vault root (`~/Documents/Fleet.md`; `ORPHEUS_FLEET` overrides, `off` disables). It rewrites only its own row and creates the note when missing. Cloud sessions write through the vault connector when it is there, else put the row in the PR body. One page shows every project at a glance.
+
 ## 3.7.3 — 2026-12-01
 Fixes from the first live run (Cassini):
 - `/conductor-update` works in git worktrees (temp dir from `git rev-parse --git-dir`) and does its writes in its own worktree from `origin/main`, never in the human's checkout.
