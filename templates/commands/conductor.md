@@ -1,5 +1,5 @@
 ---
-description: Boots a conductor session — reads the hot set (pulse, last relay entry, tracks, workflow, rules, glossary) and reports where things stand. Use when the user wants to start or resume a session in a repo with a conductor/ folder, or asks where things stand, what's next, or what happened last session.
+description: Boots a conductor session — reads the slim hot set (pulse, last relay entry, active tracks, the Two Laws, behavioral rules, inbox) and reports where things stand. Use when the user wants to start or resume a session in a repo with a conductor/ folder, or asks where things stand, what's next, or what happened last session.
 ---
 
 <!-- Template: Orpheus v3.1 | Emitted into consumer repos at .claude/commands/conductor.md by /conductor-init. Self-contained: must never reference the Orpheus plugin, /conductor-init, or any file init does not emit. -->
@@ -39,15 +39,14 @@ When the user invokes `/conductor`, restore working context from `conductor/` an
 |------|----------|
 | `conductor/pulse.md` | whole file (~60 lines) |
 | `conductor/relay.md` | **last entry only** — `awk '/^## /{n++} n==2{exit} n==1' conductor/relay.md` |
-| `conductor/tracks.md` | the one-liners |
-| `conductor/workflow.md` | whole file |
+| `conductor/tracks.md` | `## Active` only — `awk '/^## /{a=($0=="## Active")} a' conductor/tracks.md` |
+| `conductor/workflow.md` | `## The Two Laws` only — `awk '/^## /{a=($0=="## The Two Laws")} a' conductor/workflow.md`. If that prints nothing (older file without the heading), read the whole file and add a warning in Step 4 |
 | `conductor/agent-rules/behavioral.md` | whole file, when present |
-| `conductor/context.md` (glossary) | whole file, when present |
 | `conductor/inbox.md` | whole file, when present — notes from chat agents waiting for `/checkpoint` |
 
-Budget: the hot set should land around **300–400 lines total**. If it balloons past that, a state file is breaking its cap — flag it in the status report.
+Budget: the hot set should land around **150–250 lines**, and never past **400**. If it does, name the file that grew (pulse cap ~60 lines, relay entry ≤10, behavioral ≤10 rules) in the status report.
 
-**Do NOT read at boot:** track plans, ADRs, `docs/`, `project-context.md`, `prd.md`, `agent-rules/technical.md`, archives. Those are warm loads (Step 3).
+**Do NOT read at boot:** the rest of `workflow.md`, the glossary, track plans, ADRs, `docs/`, `project-context.md`, `prd.md`, `agent-rules/technical.md`, archives. Those are warm loads (Step 3).
 
 ---
 
@@ -55,6 +54,8 @@ Budget: the hot set should land around **300–400 lines total**. If it balloons
 
 | When work enters… | Load |
 |-------------------|------|
+| Starting or ticking a task, or committing | the whole `conductor/workflow.md` (task lifecycle, commit format) |
+| Naming things, specs, or a domain question | `conductor/context.md` (glossary), when present |
 | A specific track | the `plan.md` its `tracks.md` one-liner points to (+ `spec.md` beside it, when present) |
 | An architecture or design question in a domain | the `conductor/adr/` entries for that domain, when any exist |
 | Hands-on technical work in an area with rules | `conductor/agent-rules/technical.md`, when present |
@@ -84,6 +85,7 @@ Add a warning line only when true — one per condition:
 
 - Hot set over budget, or `origin/main` ahead of the working tree.
 - **Offline** — the Step 1 fetch failed: *"⚠️ Couldn't reach origin — showing local state, which may be behind."*
+- **No Two Laws heading** — `workflow.md` has no `## The Two Laws` section: *"⚠️ workflow.md has no `## The Two Laws` heading — read in full this time; add the heading (copy it from a current workflow template) to slim the boot."*
 - **Pulse stale** — the `> **Updated:**` date in `pulse.md` is more than **14 days** before today (check with `date +%F`): *"⚠️ Pulse last updated {date} ({N} days ago) — § Now and § Next may be stale; verify before acting, and end with `/checkpoint`."*
 
 ---

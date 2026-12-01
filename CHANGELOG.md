@@ -2,6 +2,13 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.6.0 — 2026-12-01
+- **Boot diet.** `/conductor` reads only `## The Two Laws` from `workflow.md` and only `## Active` from `tracks.md`; the full workflow loads when work starts and the glossary moved to warm (naming, specs, domain questions). Target 150–250 lines per boot, hard ceiling 400. Older `workflow.md` files without the heading are read whole, with a warning; refresh offers to insert the section.
+- drift-watchdog counts the whole boot hot set against 400 lines.
+- **Boot hook for cloud sessions.** `/conductor-init` writes `.claude/hooks/conductor-boot.sh`, a SessionStart entry in `.claude/settings.json` (merged, never replaced) and a `CLAUDE.md` fallback line. Locally: a one-line reminder. In a cloud session (`CLAUDE_CODE_REMOTE=true`): a read-only hot-set snapshot plus thread rules.
+- `/checkpoint` in a cloud session commits on the session branch and pushes it; no fold to `main`, the PR carries it.
+- Not yet verified: that a repo's `.claude/settings.json` loads when a session opens in the parent folder of several repos.
+
 ## 3.5.13 — 2026-12-01
 - `/checkpoint` stages by pathspec: its own writes plus the phone/vault edits `/conductor` saw at boot. Your live mid-session edits stay out and are listed.
 - Fetch before folding; on `main`, merge `origin/main` (never rebase), keeping the fresh pulse and both relay sides.

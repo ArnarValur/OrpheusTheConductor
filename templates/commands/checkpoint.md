@@ -106,7 +106,7 @@ No sweep, no batch quiz, no "while we're here". Nothing proposed → skip.
 
 ## Step 6: Fold to main
 
-Shared truth lives on `main`. **Own-repo conductor:** if `conductor/.git` exists, `conductor/` is its own (usually private) repo and the parent ignores it: run every step below inside it (`git -C conductor …`, paths relative to `conductor/`).
+Shared truth lives on `main`. **Cloud session** (`CLAUDE_CODE_REMOTE=true`, e.g. a project thread): do step 1, then push the current branch (`git push -u origin HEAD`) and stop — no fold to `main`; the pull request carries the checkpoint there. Put the relay entry's story in the PR body as well. **Own-repo conductor:** if `conductor/.git` exists, `conductor/` is its own (usually private) repo and the parent ignores it: run every step below inside it (`git -C conductor …`, paths relative to `conductor/`).
 
 1. **Stage by pathspec, never the whole folder.** The set is: every file this checkpoint wrote (pulse, relay, archive, rules, `tracks.md`, track plans, ADRs, `index.md`, `inbox.md`) **plus** the files `/conductor` listed under **Edited outside Code** at boot (phone and vault edits). Anything else changed in `conductor/` since boot is the human's live work: leave it out and name it in Step 7.
 

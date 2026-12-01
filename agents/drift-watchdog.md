@@ -61,6 +61,12 @@ Read only those `plan.md` files. Never open ADRs, `docs/`, `prd.md`, or archives
 ```bash
 wc -l < conductor/pulse.md            # flag when > 72 (60-line cap + 20 % grace)
 grep -c '^## ' conductor/relay.md     # flag when > 12 entries
+# whole boot hot set: flag when > 400 lines
+{ cat conductor/pulse.md
+  awk '/^## /{n++} n==2{exit} n==1' conductor/relay.md
+  awk '/^## /{a=($0=="## Active")} a' conductor/tracks.md
+  awk '/^## /{a=($0=="## The Two Laws")} a' conductor/workflow.md
+  cat conductor/agent-rules/behavioral.md conductor/inbox.md 2>/dev/null; } | wc -l
 ```
 
 Fix to suggest: `/checkpoint` rewrites the pulse and trims the relay.
