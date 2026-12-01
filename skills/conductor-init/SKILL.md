@@ -57,11 +57,13 @@ for c in conductor checkpoint; do
   if [ ! -s "$src" ]; then echo "$c: TEMPLATE UNREADABLE ($src) — stop, start a new session"
   elif [ ! -f "$dst" ]; then echo "$c: missing"
   elif grep -v '^<!-- Template:' "$src" | diff -q - "$dst" >/dev/null; then echo "$c: current"
+  elif grep -v '^<!-- Template:' "$src" | diff -q - <(sed '/<!-- local:start -->/,/<!-- local:end -->/d' "$dst") >/dev/null; then echo "$c: current (+ local blocks)"
   else echo "$c: differs"; fi
 done
 ```
 
 - `missing` → write it. `current` → leave it. `differs` → show the `diff` and ask before overwriting (the human may have edited it). `TEMPLATE UNREADABLE` → write nothing; the plugin path is stale (usually a mid-session plugin update).
+- **Local blocks.** A project keeps its own additions to an emitted command between `<!-- local:start -->` and `<!-- local:end -->` lines. They are the project's, never drift: `current (+ local blocks)` → leave the file. When you do overwrite a file that has local blocks, put each block back under the heading it sat under, then show the human the result. If that heading is gone from the new template, ask where the block goes.
 - Write one file at a time, header comment stripped. The temp file + move means a failed read can never leave an empty command behind:
 
 ```bash

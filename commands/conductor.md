@@ -1,5 +1,5 @@
 ---
-description: Boots a conductor session — reads the slim hot set (pulse, last relay entry, active tracks, the Two Laws, behavioral rules, inbox) and reports where things stand. Use when the user wants to start or resume a session in a repo with a conductor/ folder, or asks where things stand, what's next, or what happened last session.
+description: Boots a conductor session — reads the slim hot set (pulse, last relay entry, active tracks, the Two Laws, local rules, behavioral rules, inbox) and reports where things stand. Use when the user wants to start or resume a session in a repo with a conductor/ folder, or asks where things stand, what's next, or what happened last session.
 ---
 
 <!-- Plugin copy — keep in sync with templates/commands/conductor.md (the version /conductor-init emits into consumer repos). Deliberate divergences, and ONLY these: (1) Step 0 may point an uninitialized project at /conductor-init; (2) Step 4 flags old-shape conductors and suggests the init upgrade. Emitted copies must never reference /conductor-init. -->
@@ -42,7 +42,7 @@ When the user invokes `/conductor`, restore working context from `conductor/` an
 | `conductor/pulse.md` | whole file (~60 lines) |
 | `conductor/relay.md` | **last entry only** — `awk '/^## /{n++} n==2{exit} n==1' conductor/relay.md` |
 | `conductor/tracks.md` | `## Active` only — `awk '/^## /{a=($0=="## Active")} a' conductor/tracks.md` |
-| `conductor/workflow.md` | `## The Two Laws` only — `awk '/^## /{a=($0=="## The Two Laws")} a' conductor/workflow.md`. If that prints nothing (older file without the heading), read the whole file and add a warning in Step 4 |
+| `conductor/workflow.md` | `## The Two Laws` and `## Local rules` only — `awk '/^## /{a=($0=="## The Two Laws"||$0=="## Local rules")} a' conductor/workflow.md`. If the file has no `## The Two Laws` heading (older file), read the whole file and add a warning in Step 4 |
 | `conductor/agent-rules/behavioral.md` | whole file, when present |
 | `conductor/inbox.md` | whole file, when present — notes from chat agents waiting for `/checkpoint` |
 
@@ -97,6 +97,7 @@ Add a warning line only when true — one per condition:
 ## Session behavior
 
 - The two laws in `conductor/workflow.md` govern every write: one fact one home; a ruling binds only when it lands in a repo file.
+- `## Local rules` in `conductor/workflow.md` are this project's own rules. Where one differs from the rest of the workflow, the local rule wins from its "Since" date on. Only the human adds or changes them.
 - **Only `/checkpoint` writes `pulse.md` and `relay.md`.** Never patch the pulse or add a relay entry mid-session — carry live state to the checkpoint.
 - **Raise a lesson when it happens**, mid-session, never at the end. A technical lesson needs no question. A behavioral lesson (how the human wants you to work) gets one short question then: "Keep this as a rule?" Only a yes makes it a rule, and `/checkpoint` writes it without asking again.
 - When a decision crystallizes mid-session, put it where it lives **now** (propose an ADR for approval, add a D-number to the track plan, or note live state for the pulse rewrite) — don't hold it for checkpoint.

@@ -37,6 +37,7 @@ section() { awk -v h="$2" '/^## /{a=(index($0,h)==4)} a' "$1" 2>/dev/null; }
   section conductor/tracks.md "Active"
   echo
   section conductor/workflow.md "The Two Laws"
+  section conductor/workflow.md "Local rules"
   [ -s conductor/inbox.md ] && { echo; echo "## Inbox (waiting for /checkpoint)"; tail -n +2 conductor/inbox.md; }
   echo
   echo "## Thread mode (this is a cloud session)"

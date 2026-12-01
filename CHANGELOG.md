@@ -2,6 +2,10 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.7.1 — 2026-12-01
+- **Local rules.** `workflow.md` gets a `## Local rules` section under the Two Laws: the project's own rules, each with a "Since" date. They win over the rest of the workflow, boot reads them with the Two Laws, and no refresh or update edits them. Refresh offers to add the empty section and to move existing custom rules in.
+- **Local blocks in commands.** Lines between `<!-- local:start -->` and `<!-- local:end -->` in an emitted command belong to the project. Refresh no longer reports them as drift and carries them over on an overwrite.
+
 ## 3.7.0 — 2026-12-01
 - **Version stamp.** `/conductor-init` writes `conductor/.orpheus-version` (the release this conductor matches) at the end of every fresh init, refresh and upgrade.
 - **Update notice.** The boot hook (local and cloud) and `/conductor` compare the stamp with the latest release on GitHub and print one 🔔 line when a newer one is out. Read-only, 2–3 s cap, silent when offline; `ORPHEUS_UPDATE_CHECK=off` turns it off. Boot never updates anything.

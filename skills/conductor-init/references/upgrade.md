@@ -27,7 +27,7 @@ If this project carries v2.x Antigravity remnants — a `.agents/workflows/` dir
 
 ### 1b.R Refresh a current conductor
 
-This is the route by which template changes reach a current-shape repo after a plugin update. It never rewrites state (`pulse.md`, `relay.md`, `tracks.md`, track folders, `agent-rules/`, `project-context.md`).
+This is the route by which template changes reach a current-shape repo after a plugin update. It never rewrites state (`pulse.md`, `relay.md`, `tracks.md`, track folders, `agent-rules/`, `project-context.md`), and never touches what the project marked as its own: the `## Local rules` section of `workflow.md` and any `<!-- local:start -->` … `<!-- local:end -->` block in an emitted command.
 
 1. **Commands** — SKILL.md Step 11b: compare each emitted command with its template; write it if missing; if it differs, show the diff and ask before overwriting.
 1b. **Boot hook** — SKILL.md Step 11c.
@@ -37,6 +37,7 @@ This is the route by which template changes reach a current-shape repo after a p
 5. **Drift checklist** — check these files and list what you find for the human (fix nothing unasked):
    - `conductor/index.md` has writer notes, but its header line doesn't list `/checkpoint` as a lazy-link flipper (`grep -q 'written by' conductor/index.md && ! grep -q '/checkpoint.*turn a lazy entry into a link' conductor/index.md`) → offer and ask first to replace that one line with the current line from `<plugin-root>/templates/index.md`.
    - `conductor/workflow.md` has no `## The Two Laws` heading (`! grep -qx '## The Two Laws' conductor/workflow.md`) → boot then reads the whole file. Offer and ask first to insert the section verbatim from `<plugin-root>/templates/workflow-light.md` directly after the title block.
+   - `conductor/workflow.md` has no `## Local rules` heading (`! grep -qx '## Local rules' conductor/workflow.md`) → offer and ask first to insert the empty section from `<plugin-root>/templates/workflow-light.md` directly after `## The Two Laws`. If the file already carries project-specific rules elsewhere (a "custom", "project rules" or "strict from…" passage), list them and offer to move them in, each with its "Since" date. Never edit or reorder rules already under `## Local rules`.
    - `conductor/index.md` has writer notes but no Inbox line (`! grep -q 'inbox.md' conductor/index.md`) → offer and ask first to add the Inbox line from `<plugin-root>/templates/index.md` under Hot.
    - `conductor/agent-rules/technical.md` or `behavioral.md` exists while `conductor/index.md` still lists it as a plain path → offer and ask first to flip that line to a link.
    - `conductor/workflow.md` marks tasks in `tracks.md` (``grep -nE '(Edit|Stage|In|from|in) `tracks\.md`' conductor/workflow.md`` finds the old wording) → tasks live in each track's `plan.md`; `tracks.md` holds one line per track. The current wording is in `<plugin-root>/templates/workflow-light.md` / `workflow-strict.md`.
@@ -52,7 +53,7 @@ Apply in order. If a target file already exists with user content, ask before ov
 
 1. **Emit the commands** — SKILL.md Step 11b (compare; write if missing; show the diff and ask if different), then the boot hook, SKILL.md Step 11c.
 2. **Rewrite `conductor/index.md`** from `<plugin-root>/templates/index.md` (static Hot/Warm/Cold map; strip the header comment, substitute the project name). The old index was auto-derived, not user state — safe to replace. Flip lazy plain-path entries to links for files that already exist (glossary, prd, agent-rules files).
-3. **Ensure `conductor/workflow.md` carries the two laws.** If the "The Two Laws" section is missing, insert it directly after the title block (copy the section verbatim from either workflow template).
+3. **Ensure `conductor/workflow.md` carries the two laws.** If the "The Two Laws" section is missing, insert it directly after the title block (copy the section verbatim from either workflow template). Then add the empty `## Local rules` section after it when missing.
 4. **Scaffold missing directories** (idempotent):
 
    ```bash
