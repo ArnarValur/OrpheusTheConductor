@@ -34,6 +34,7 @@ add_row() {  # $1 = project root
   esac
   A="$(printf '%s' "$A" | tr '|\n' '/ ')"
   U="$(sed -n 's/^> \*\*Updated:\*\* *\([0-9-]\{10\}\( [0-9:]\{5\}\)\{0,1\}\).*/\1/p' "$pulse" | head -n 1)"
+  [ -n "$U" ] || U="$(date -r "$pulse" '+%Y-%m-%d %H:%M' 2>/dev/null)"
   R="| $S | $P | $A |  | ${U:-$(date '+%Y-%m-%d %H:%M')} | 🏠 |"
   P="$P" R="$R" awk '{L[++n]=$0; if ($0 ~ /^\|/) last=n}
     END{for(i=1;i<=n;i++){print L[i]; if(i==last) print ENVIRON["R"]} if(!last) print ENVIRON["R"]}' "$fleet" > "$fleet.tmp.$$" \
