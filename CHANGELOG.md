@@ -2,6 +2,10 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.8.1 — 2026-12-01
+- `/conductor-init` Step 13e (fresh init, refresh, upgrade) adds this project's row to the fleet board when it has none, from the pulse's Captain line, and creates `Fleet.md` when missing. It never overwrites a row.
+- `fleet-row.sh --seed ~/Projects` fills the board once for every conductor in a folder.
+
 ## 3.8.0 — 2026-12-01
 - **Captain line.** Pulse gets one header line, `> **Captain:** 🔴/🟡/⚪ …`: what needs the human, if anything. 🔴 the work cannot move until they act, 🟡 when they have time, ⚪ nothing. `/checkpoint` derives it from Blockers, Next queue and open PRs, and never asks.
 - **Fleet board.** New `/checkpoint` Step 6b writes this project's row in `Fleet.md` at the vault root (`~/Documents/Fleet.md`; `ORPHEUS_FLEET` overrides, `off` disables). It rewrites only its own row and creates the note when missing. Cloud sessions write through the vault connector when it is there, else put the row in the PR body. One page shows every project at a glance.

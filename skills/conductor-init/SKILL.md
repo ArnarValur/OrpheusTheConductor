@@ -25,6 +25,7 @@ Copy this checklist into your reply and tick it as you go:
 - [ ] Step 13b Vault link (both paths, below)
 - [ ] Step 13c Secrets ignore (both paths, below)
 - [ ] Step 13d Version stamp (both paths, below)
+- [ ] Step 13e Fleet row (both paths, below)
 ```
 
 - **Existing `conductor/`** → [references/upgrade.md](references/upgrade.md): retires v2.x remnants, refreshes a current conductor, or upgrades an old-shape one. It never rewrites state.
@@ -134,6 +135,18 @@ v=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${CLAUDE_
 ```
 
 Write it only after the commands and hook are current (a refresh where the human kept a differing command still stamps: kept edits are the project's choice). Commit with a pathspec: `git commit -m "chore: orpheus version stamp" -- conductor/.orpheus-version` (`git -C conductor … -- .orpheus-version` when `conductor/.git` exists).
+
+## Step 13e: Fleet row
+
+Run on fresh inits and on every refresh or upgrade, from the project root, after the version stamp:
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/skills/conductor-init/scripts/fleet-row.sh"
+```
+
+It makes sure this project has a row on the fleet board, `${ORPHEUS_FLEET:-~/Documents/Fleet.md}` (one note listing every project and what needs the human), and creates the note when missing. It never overwrites a row: `/checkpoint` Step 6b owns it from then on. It skips quietly when `ORPHEUS_FLEET=off` or the folder is absent. Nothing to commit: the board lives in the vault, not the repo.
+
+One-time, when the human asks to fill the board for every project at once: `bash "${CLAUDE_PLUGIN_ROOT}/skills/conductor-init/scripts/fleet-row.sh" --seed ~/Projects`.
 
 ## Gotchas
 
