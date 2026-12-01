@@ -12,7 +12,7 @@
 - [Pulse](./pulse.md) — live state · written by `/checkpoint` only, rewritten whole (init creates it)
 - [Relay](./relay.md) — session story; boot reads the last entry · written by `/checkpoint` only, one entry per session (init writes the first)
 - [Tracks](./tracks.md) — one line per track; boot reads `## Active` only · written by `/new-track` (adds) and `/checkpoint` (refreshes, moves to Done) (init creates it)
-- [Workflow](./workflow.md) — boot reads `## The Two Laws` only; the task lifecycle loads when work starts · written by the human (init creates it; an upgrade may insert the two laws)
+- [Workflow](./workflow.md) — boot reads `## The Two Laws` and `## Local rules` only; the task lifecycle loads when work starts · written by the human (init creates it; an upgrade may insert the two laws and an empty local-rules section, and never edits local rules)
 - Behavioral rules — `agent-rules/behavioral.md` _(lazy)_ · written by `/checkpoint`, only with the human's approval
 - Inbox — `inbox.md` _(lazy)_ · chat agents append dated notes; `/checkpoint` folds them in and empties it
 
@@ -31,3 +31,4 @@
 
 - Archives — `pulse-archive/` (trimmed relay entries, old state) · written by `/checkpoint`
 - [Scratchpad](./scratchpad.md) — notes
+- Version stamp — `.orpheus-version` — the Orpheus release this conductor matches · written by init on every refresh and by `/conductor-update`

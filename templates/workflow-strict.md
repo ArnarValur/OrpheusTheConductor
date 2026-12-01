@@ -15,6 +15,13 @@ These bind every write in this conductor. Everything else in this file is conven
 
 ---
 
+## Local rules
+
+> This project's own rules. They win over the conventions below, and Orpheus updates never change this section.
+> One rule per line, with the date it starts, e.g. `- Since 2026-12-02: strict TDD for all new code.` Empty is fine.
+
+---
+
 ## Guiding Principles
 
 1. **The Plan is the Source of Truth:** All work is tracked in a track — its `plan.md` holds the tasks; `tracks.md` holds one line per track

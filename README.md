@@ -22,6 +22,7 @@ Pure markdown and shell. No dependencies.
 | `/grill` | Sharpens the project's vocabulary, decisions and requirements. |
 | `/new-track` | Starts a new feature with a spec and a step-by-step plan. |
 | `/checkpoint` | Saves the session: updates state, logs what happened, merges to main. |
+| `/conductor-update` | Brings a project's conductor up to the latest Orpheus release as a pull request. Keeps the project's own rules; asks only about real conflicts. Boot shows a 🔔 line when one is out. |
 
 Plus **drift-watchdog**, a background agent that warns when the conductor falls out of date. It never edits files.
 
@@ -36,6 +37,8 @@ Plus **drift-watchdog**, a background agent that warns when the conductor falls 
 | `context.md` | The project's vocabulary |
 | `prd.md` | What the product should do |
 | `agent-rules/` | Lessons learned |
+| `workflow.md` | How work is done. Its `## Local rules` section holds the project's own rules, which updates never touch |
+| `.orpheus-version` | The Orpheus release this conductor matches |
 
 Want the notes private? Make `conductor/` its own git repo and ignore it in the main one. Orpheus then commits there instead.
 

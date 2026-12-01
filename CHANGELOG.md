@@ -2,6 +2,26 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.7.3 — 2026-12-01
+Fixes from the first live run (Cassini):
+- `/conductor-update` works in git worktrees (temp dir from `git rev-parse --git-dir`) and does its writes in its own worktree from `origin/main`, never in the human's checkout.
+- Unstamped conductors: the shape is estimated from what is present and every CHANGELOG entry newer than it is read (Cassini was 3.1-shaped and lacked all of 3.6).
+- Stops and asks when the pulse, relay or recent commits mention a rules change that is in no file yet.
+- Step 4 table: `CLAUDE.md` fallback row; `index.md` handled line by line; `conductor/.gitignore` created when absent and treated as ❓ when a project rule governs ignore files.
+- Quieter hands-off check; literal commit paths (zsh); template headers say v3.7.
+
+## 3.7.2 — 2026-12-01
+- **`/conductor-update`**, a third self-contained command emitted by `/conductor-init`. It reads the project's own rules first (Local rules, agent rules, local blocks, pulse) and stops when the moment is wrong, fetches the release and the stamp's base from the public repo by tag, and sorts every change into ✅ Safe (applied), 🔒 Local (kept) and ❓ Conflict (asked, one question each). It writes on a branch, stamps the new version and opens a PR; it never merges and never touches state files. Works in cloud sessions.
+- The 🔔 boot line now points at `/conductor-update`.
+
+## 3.7.1 — 2026-12-01
+- **Local rules.** `workflow.md` gets a `## Local rules` section under the Two Laws: the project's own rules, each with a "Since" date. They win over the rest of the workflow, boot reads them with the Two Laws, and no refresh or update edits them. Refresh offers to add the empty section and to move existing custom rules in.
+- **Local blocks in commands.** Lines between `<!-- local:start -->` and `<!-- local:end -->` in an emitted command belong to the project. Refresh no longer reports them as drift and carries them over on an overwrite.
+
+## 3.7.0 — 2026-12-01
+- **Version stamp.** `/conductor-init` writes `conductor/.orpheus-version` (the release this conductor matches) at the end of every fresh init, refresh and upgrade.
+- **Update notice.** The boot hook (local and cloud) and `/conductor` compare the stamp with the latest release on GitHub and print one 🔔 line when a newer one is out. Read-only, 2–3 s cap, silent when offline; `ORPHEUS_UPDATE_CHECK=off` turns it off. Boot never updates anything.
+
 ## 3.6.0 — 2026-12-01
 - **Boot diet.** `/conductor` reads only `## The Two Laws` from `workflow.md` and only `## Active` from `tracks.md`; the full workflow loads when work starts and the glossary moved to warm (naming, specs, domain questions). Target 150–250 lines per boot, hard ceiling 400. Older `workflow.md` files without the heading are read whole, with a warning; refresh offers to insert the section.
 - drift-watchdog counts the whole boot hot set against 400 lines.

@@ -1,5 +1,5 @@
 ---
-description: Boots a conductor session — reads the slim hot set (pulse, last relay entry, active tracks, the Two Laws, behavioral rules, inbox) and reports where things stand. Use when the user wants to start or resume a session in a repo with a conductor/ folder, or asks where things stand, what's next, or what happened last session.
+description: Boots a conductor session — reads the slim hot set (pulse, last relay entry, active tracks, the Two Laws, local rules, behavioral rules, inbox) and reports where things stand. Use when the user wants to start or resume a session in a repo with a conductor/ folder, or asks where things stand, what's next, or what happened last session.
 ---
 
 <!-- Plugin copy — keep in sync with templates/commands/conductor.md (the version /conductor-init emits into consumer repos). Deliberate divergences, and ONLY these: (1) Step 0 may point an uninitialized project at /conductor-init; (2) Step 4 flags old-shape conductors and suggests the init upgrade. Emitted copies must never reference /conductor-init. -->
@@ -29,6 +29,8 @@ When the user invokes `/conductor`, restore working context from `conductor/` an
 
 3. **Pick up edits from chat agents.** Run `git status --short -- conductor/` (own-repo conductor: `git -C conductor status --short`). Chat agents on the phone write into `conductor/` through the vault sync, so uncommitted or untracked files there are usually their work, not a mistake. Read every changed file that is in the hot set from the working tree (it overrides `origin/main` for that file), list the others by name, and report them all in Step 4 under **Edited outside Code**. Don't revert, delete or commit them at boot; `/checkpoint` commits them with the session.
 
+4. **Orpheus version.** Read this conductor's stamp, `conductor/.orpheus-version` (one line; absent means before 3.7), and the latest release: `curl -fsS -m 3 https://raw.githubusercontent.com/ArnarValur/OrpheusTheConductor/main/.claude-plugin/plugin.json` (its `"version"`). Skip silently when offline. If the release is newer, add the 🔔 line in Step 4. Never update at boot; mention it once and let the human pick the moment.
+
 **Own-repo conductor:** if `conductor/.git` exists, `conductor/` is its own repo — run both steps inside it (`git -C conductor fetch origin main`, then `git -C conductor show origin/main:pulse.md`, `git -C conductor show origin/main:relay.md | awk '/^## /{n++} n==2{exit} n==1'`, etc.).
 
 ---
@@ -40,7 +42,7 @@ When the user invokes `/conductor`, restore working context from `conductor/` an
 | `conductor/pulse.md` | whole file (~60 lines) |
 | `conductor/relay.md` | **last entry only** — `awk '/^## /{n++} n==2{exit} n==1' conductor/relay.md` |
 | `conductor/tracks.md` | `## Active` only — `awk '/^## /{a=($0=="## Active")} a' conductor/tracks.md` |
-| `conductor/workflow.md` | `## The Two Laws` only — `awk '/^## /{a=($0=="## The Two Laws")} a' conductor/workflow.md`. If that prints nothing (older file without the heading), read the whole file and add a warning in Step 4 |
+| `conductor/workflow.md` | `## The Two Laws` and `## Local rules` only — `awk '/^## /{a=($0=="## The Two Laws"||$0=="## Local rules")} a' conductor/workflow.md`. If the file has no `## The Two Laws` heading (older file), read the whole file and add a warning in Step 4 |
 | `conductor/agent-rules/behavioral.md` | whole file, when present |
 | `conductor/inbox.md` | whole file, when present — notes from chat agents waiting for `/checkpoint` |
 
@@ -77,6 +79,7 @@ Budget: the hot set should land around **150–250 lines**, and never past **400
 🧠 Last session: {relay last entry — one-line what + status}
 ✏️ Edited outside Code: {changed conductor/ files from Step 1.3, or omit the line when none}
 📥 Inbox: {N entries waiting for /checkpoint, or omit the line when inbox.md is absent or empty}
+🔔 Update: Orpheus {latest} is out (this conductor: {stamp}) — run /conductor-update when it suits {omit the line when current or offline}
 
 Ready. What's our heading?
 ```
@@ -94,6 +97,7 @@ Add a warning line only when true — one per condition:
 ## Session behavior
 
 - The two laws in `conductor/workflow.md` govern every write: one fact one home; a ruling binds only when it lands in a repo file.
+- `## Local rules` in `conductor/workflow.md` are this project's own rules. Where one differs from the rest of the workflow, the local rule wins from its "Since" date on. Only the human adds or changes them.
 - **Only `/checkpoint` writes `pulse.md` and `relay.md`.** Never patch the pulse or add a relay entry mid-session — carry live state to the checkpoint.
 - **Raise a lesson when it happens**, mid-session, never at the end. A technical lesson needs no question. A behavioral lesson (how the human wants you to work) gets one short question then: "Keep this as a rule?" Only a yes makes it a rule, and `/checkpoint` writes it without asking again.
 - When a decision crystallizes mid-session, put it where it lives **now** (propose an ADR for approval, add a D-number to the track plan, or note live state for the pulse rewrite) — don't hold it for checkpoint.

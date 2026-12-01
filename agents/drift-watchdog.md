@@ -65,7 +65,7 @@ grep -c '^## ' conductor/relay.md     # flag when > 12 entries
 { cat conductor/pulse.md
   awk '/^## /{n++} n==2{exit} n==1' conductor/relay.md
   awk '/^## /{a=($0=="## Active")} a' conductor/tracks.md
-  awk '/^## /{a=($0=="## The Two Laws")} a' conductor/workflow.md
+  awk '/^## /{a=($0=="## The Two Laws"||$0=="## Local rules")} a' conductor/workflow.md
   cat conductor/agent-rules/behavioral.md conductor/inbox.md 2>/dev/null; } | wc -l
 ```
 

@@ -7,7 +7,7 @@ description: Sets up Orpheus's conductor/ folder in a project, or refreshes an e
 
 Plugin root for this run: `${CLAUDE_PLUGIN_ROOT}` — the reference files write it as `<plugin-root>`. Every conductor read and write targets `conductor/` in the project root.
 
-**Shape contract (v3.1):** init emits a state-only pulse, a story-only relay, a workflow carrying the two laws, a static index, and self-contained `/conductor` + `/checkpoint` commands. Emitted files never reference `/conductor-init` and never hold static live-state — they say "enumerate live".
+**Shape contract (v3.1):** init emits a state-only pulse, a story-only relay, a workflow carrying the two laws and a local-rules section, a static index, a version stamp, and self-contained `/conductor`, `/checkpoint` and `/conductor-update` commands. Emitted files never reference `/conductor-init` and never hold static live-state — they say "enumerate live".
 
 If you loaded this skill on your own (the user didn't ask to set up, refresh or upgrade the conductor), confirm before the first write — init creates files and commits.
 
@@ -24,6 +24,7 @@ Copy this checklist into your reply and tick it as you go:
 - [ ] Step 11c Boot hook for cloud sessions (both paths, below)
 - [ ] Step 13b Vault link (both paths, below)
 - [ ] Step 13c Secrets ignore (both paths, below)
+- [ ] Step 13d Version stamp (both paths, below)
 ```
 
 - **Existing `conductor/`** → [references/upgrade.md](references/upgrade.md): retires v2.x remnants, refreshes a current conductor, or upgrades an old-shape one. It never rewrites state.
@@ -47,34 +48,36 @@ grep -qi 'orpheus: hands-off' conductor/agent-rules/behavioral.md 2>/dev/null &&
 
 ## Step 11b: Emit the commands
 
-Both paths put the two self-contained commands in `.claude/commands/`. Compare first:
+Both paths put the three self-contained commands in `.claude/commands/`. Compare first:
 
 ```bash
 mkdir -p .claude/commands
-for c in conductor checkpoint; do
+for c in conductor checkpoint conductor-update; do
   src="${CLAUDE_PLUGIN_ROOT}/templates/commands/$c.md"; dst=".claude/commands/$c.md"
   if [ ! -s "$src" ]; then echo "$c: TEMPLATE UNREADABLE ($src) — stop, start a new session"
   elif [ ! -f "$dst" ]; then echo "$c: missing"
   elif grep -v '^<!-- Template:' "$src" | diff -q - "$dst" >/dev/null; then echo "$c: current"
+  elif grep -v '^<!-- Template:' "$src" | diff -q - <(sed '/<!-- local:start -->/,/<!-- local:end -->/d' "$dst") >/dev/null; then echo "$c: current (+ local blocks)"
   else echo "$c: differs"; fi
 done
 ```
 
 - `missing` → write it. `current` → leave it. `differs` → show the `diff` and ask before overwriting (the human may have edited it). `TEMPLATE UNREADABLE` → write nothing; the plugin path is stale (usually a mid-session plugin update).
+- **Local blocks.** A project keeps its own additions to an emitted command between `<!-- local:start -->` and `<!-- local:end -->` lines. They are the project's, never drift: `current (+ local blocks)` → leave the file. When you do overwrite a file that has local blocks, put each block back under the heading it sat under, then show the human the result. If that heading is gone from the new template, ask where the block goes.
 - Write one file at a time, header comment stripped. The temp file + move means a failed read can never leave an empty command behind:
 
 ```bash
-c=conductor   # or: c=checkpoint
+c=conductor   # or: c=checkpoint, c=conductor-update
 src="${CLAUDE_PLUGIN_ROOT}/templates/commands/$c.md"; dst=".claude/commands/$c.md"
 [ -s "$src" ] && grep -v '^<!-- Template:' "$src" > "$dst.tmp" && command mv -f "$dst.tmp" "$dst" && echo "$c: written" || { command rm -f "$dst.tmp"; echo "⚠️ $c not written"; }
 ```
 
-This gives the repo `/conductor` (boot: hot set only, warm-load table, ~10-line status) and `/checkpoint` (pulse rewrite, one relay entry, lesson graduation, fold to main) **with no plugin dependency**.
+This gives the repo `/conductor` (boot: hot set only, warm-load table, ~10-line status), `/checkpoint` (pulse rewrite, one relay entry, lesson graduation, fold to main) and `/conductor-update` (later releases, with judgement, as a PR) **with no plugin dependency**. `/conductor-update` fetches the release from the public Orpheus repo, so it works in cloud sessions too.
 
 **Invariants for emitted files — hold them on every template edit:**
 
 - Halt messages give the git-history recovery commands and never point at `/conductor-init` — consumer repos may not carry it.
-- No plugin-root path, no mention of the Orpheus plugin, no file init does not emit.
+- No plugin-root path, no dependency on the installed plugin, no file init does not emit. One exception: the read-only release check (`/conductor` Step 1.4, the boot hook) reads the public Orpheus repo and stays silent when offline.
 - No static live-state — instructions say "enumerate live".
 - `/checkpoint` carries no `disable-model-invocation` lock and no wording that limits when Claude may run it.
 
@@ -120,6 +123,17 @@ bash "${CLAUDE_PLUGIN_ROOT}/skills/conductor-init/scripts/secrets-gitignore.sh"
 ```
 
 It appends any missing `docs/keys/`, `*.env` and `.obsidian/` rule to `conductor/.gitignore` (never replaces it) and commits only that file. If it lists files that are already committed, pass the list to the human as is: they stay in git history, and the human decides whether to rotate or purge them. Never rewrite history yourself.
+
+## Step 13d: Version stamp
+
+Last step of a fresh init and of every refresh or upgrade: write the plugin version this conductor now matches, so boot can tell when a newer release is out.
+
+```bash
+v=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json" | head -n 1)
+[ -n "$v" ] && printf '%s\n' "$v" > conductor/.orpheus-version
+```
+
+Write it only after the commands and hook are current (a refresh where the human kept a differing command still stamps: kept edits are the project's choice). Commit with a pathspec: `git commit -m "chore: orpheus version stamp" -- conductor/.orpheus-version` (`git -C conductor … -- .orpheus-version` when `conductor/.git` exists).
 
 ## Gotchas
 
