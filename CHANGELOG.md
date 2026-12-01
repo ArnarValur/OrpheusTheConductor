@@ -2,6 +2,10 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.8.2 — 2026-12-01
+- README: the fleet board, the Captain line and the seed command. ADR 0012 in the conductor repo.
+- Upgrade reference: a missing comma in the Step 13b/13d/13e line.
+
 ## 3.8.1 — 2026-12-01
 - `/conductor-init` Step 13e (fresh init, refresh, upgrade) adds this project's row to the fleet board when it has none, from the pulse's Captain line, and creates `Fleet.md` when missing. It never overwrites a row.
 - `fleet-row.sh --seed ~/Projects` fills the board once for every conductor in a folder.

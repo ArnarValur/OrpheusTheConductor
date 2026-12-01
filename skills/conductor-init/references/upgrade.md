@@ -86,7 +86,7 @@ Add any items from the **1b.R drift checklist** that apply.
 
 ### 1b.4 Report and halt
 
-Before reporting, run **SKILL.md Step 13b** (Obsidian vault link) **Step 13d** (version stamp) and **Step 13e** (fleet row) — idempotent; its only repo footprint is the gitignored `conductor/memory` symlink.
+Before reporting, run **SKILL.md Step 13b** (Obsidian vault link), **Step 13d** (version stamp) and **Step 13e** (fleet row) — idempotent; its only repo footprint is the gitignored `conductor/memory` symlink.
 
 If structural upgrades changed files and `conductor/.git` exists (private conductor repo), commit them inside it with `git -C conductor` — the parent repo ignores `conductor/`.
 
