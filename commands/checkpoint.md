@@ -24,6 +24,18 @@ On consent, proceed — Steps 1–5 naturally perform the migration with you rev
 
 ---
 
+## Step 0b: Read the inbox
+
+If `conductor/inbox.md` has entries (dated notes from chat agents on the phone or in the vault), read them now. Treat each as a report from this session and route it in the steps below: live state → pulse, what happened → relay, a lesson → Step 3 (a behavioral one counts as approved only if the human wrote it), a decision → ADR only if the human approved it, otherwise a 📋 Next-queue line. After Step 5, empty the file back to its two header lines:
+
+```markdown
+# Inbox
+
+Notes from chat agents, waiting for the next /checkpoint.
+```
+
+---
+
 ## Step 1: REWRITE `conductor/pulse.md` — never append
 
 Rewrite the file from scratch. **State only, cap ~60 lines.** Exactly these sections:
@@ -112,7 +124,7 @@ No sweep, no batch quiz, no "while we're here". Nothing proposed → skip.
 
 ```text
 ✅ Checkpoint {YYYY-MM-DD HH:MM}
-- pulse rewritten ({N} lines) · relay +1 ({M} entries)
+- pulse rewritten ({N} lines) · relay +1 ({M} entries) · inbox folded: {N entries, or "empty"}
 - lessons graduated: {T technical / B behavioral, or "none"}
 - ADRs: {titles, or "none"} · tracks: {ids, or "none"}
 - folded to main: {yes/no} · pushed: {yes / no remote / failed — run `git push`}

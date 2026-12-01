@@ -82,7 +82,7 @@ As the conversation unfolds, maintain three internal lists. **Do NOT write to di
 |------|----------|---------------|
 | **Domain term proposals** | A new entity / relationship / terminology boundary surfaces | "Entity: `Booking` — a confirmed reservation for one or more travellers, distinct from `Inquiry`" |
 | **PRD updates** | A capability, feature, in/out-of-scope statement, or NFR crystallizes | "Feature: Multi-day booking flow (in scope)" |
-| **ADR candidates** | A decision satisfies all three criteria: hard to reverse, surprising without context, real trade-off | "Chose SurrealDB over PostgreSQL for embedded graph queries" |
+| **ADR candidates** | A decision passes the ADR test ([conductor-writes W3](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md)) | "Chose SurrealDB over PostgreSQL for embedded graph queries" |
 
 If the user is uncertain, **propose** based on the codebase or established context, then let them confirm/refine.
 
@@ -96,17 +96,7 @@ If the user is uncertain, **propose** based on the codebase or established conte
 
 ## Step 6: Domain Glossary Update
 
-For each **Domain term proposal** accumulated:
-
-1. If `context.md` does NOT exist, create it from `${CLAUDE_PLUGIN_ROOT}/templates/context.md` (strip the header comment) — but only once at least one term is approved.
-
-2. Present each proposal to the user as a single batch:
-   > "These terms came up — should I add them to the glossary?"
-   > {list each term with proposed definition}
-3. For approved terms, append rows to the `## Entities` table and (when relevant) `## Relationships` and `## Terminology Boundaries` sections of `context.md`.
-4. Update the `> Last refined: {datetime}` line in the file header.
-
-If `context.md` was created this run, flip its plain-path line in `conductor/index.md` to a link (handled in Step 9).
+For the **Domain term proposals** accumulated in Step 5, run the glossary batch: [conductor-writes W2](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md). Ask: "These terms came up — should I add them to the glossary?"
 
 ---
 
@@ -131,42 +121,21 @@ If any **PRD updates** were accumulated in Step 5:
 
 ## Step 8: ADR Batch (Command-End)
 
-This is the ADR batching point — runs once, at command end.
-
-1. **Filter candidates.** Re-check each ADR candidate against the three criteria (hard to reverse, surprising without context, real trade-off). Drop anything that doesn't meet all three.
-2. **Present the batch:**
-   > "These decisions crystallized this session. Which should be recorded as ADRs?"
-   > {numbered list of candidates with proposed titles + 1-sentence summary}
-3. For each candidate, the user can: **approve**, **reject**, or **defer** (re-surface in a future grill — `/checkpoint` carries it into pulse's 📋 Next queue; until then it lives only in this conversation).
-4. For each approved candidate, write `conductor/adr/{NNNN}-{short-title-kebab}.md` from `${CLAUDE_PLUGIN_ROOT}/templates/adr.md` (strip the header comment).
-
-5. **Number sequentially** — read `conductor/adr/` to find the highest existing `NNNN` and increment.
-6. **Settled here is settled.** This batch IS the proposed-and-approved-in-session path — `/checkpoint` writes no ADRs beyond it and runs no sweep.
-
-First ADR needs no index action — `adr/` is already listed statically under Warm.
+Run the ADR batch once, at command end: [conductor-writes W3](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md). Ask: "These decisions crystallized this session. Which should be recorded as ADRs?"
 
 ---
 
-## Step 9: Index Touch (static map — no sync ceremony)
+## Step 9: Index Touch
 
-`conductor/index.md` is a **static** Hot/Warm/Cold map. The only permitted touch: when a lazy file listed as a plain path came into existence this session (`context.md`, `prd.md`), flip that one line into a markdown link.
-
-Never append new sections, never scan for drift, never write a dead link.
+For a lazy file created this run (`context.md`, `prd.md`): [conductor-writes W4](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md).
 
 ---
 
 ## Step 10: Git Commit
 
-Stage and commit all `conductor/` changes:
+Commit only what this run wrote (`context.md`, `prd.md`, new ADR files, `index.md`): [conductor-writes W5](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md). Message: `grill: {1-line summary of focus} ({N glossary updates}, {M ADRs}, {prd: yes|no})`.
 
-```bash
-git add conductor/
-git commit -m "grill: {1-line summary of focus} ({N glossary updates}, {M ADRs}, {prd: yes|no})"
-```
-
-If `conductor/.git` exists, `conductor/` is its own repo: use `git -C conductor add -A` and `git -C conductor commit` instead, then `git -C conductor push` when it has a remote. If the push fails (no network, no credentials), don't retry — say so in Step 11.
-
-If nothing changed (no glossary edits, no ADRs approved, no PRD touch), skip the commit and tell the user:
+If nothing changed, skip the commit and tell the user:
 
 > "Nothing new to record from this session — orientation was useful but no candidates landed."
 
@@ -191,13 +160,12 @@ Tell the user what landed:
 
 While `/grill` is active:
 
-- Ask every multiple-choice question with `AskUserQuestion`; fall back to plain-text options only if the tool fails.
+- Ask questions per [conductor-writes W1](${CLAUDE_PLUGIN_ROOT}/protocols/conductor-writes.md).
 - `/grill` writes only `context.md`, `prd.md`, approved ADRs, and the one-line link flip in `index.md` (Step 9). Never `pulse.md` or `relay.md` — those belong to `/checkpoint`.
-- Treat ADRs in `conductor/adr/` as settled. Surface them in answers but never edit them; a superseding ADR carries a `## Supersedes` link to the old one, and the old file stays untouched.
+- Treat ADRs in `conductor/adr/` as settled (W3.5): surface them, never edit them.
 - Never auto-create empty stubs for lazy files. Lazy = "exists only when there's something to write."
 - Never write a dead link to `index.md`.
 
 ## Gotchas
 
 - **Glossary rows that describe the project's own tooling rot first.** When the workflow or commands change, rows like these silently keep the old meaning — check them against the code before re-confirming them.
-- **Deferred ADR candidates are not saved anywhere yet.** They reach the repo only when `/checkpoint` writes them into pulse's Next queue. Say so in the confirm, every time.

@@ -2,6 +2,11 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.5.12 — 2026-12-01
+- New `protocols/conductor-writes.md`: one home for the glossary batch, the ADR test and batch, the index touch, the commit step and the question rule. `/grill` and `/new-track` point to it.
+- `/grill` and `/new-track` commit only the files they wrote (pathspec), never all of `conductor/`.
+- Conductor inbox: chat agents append dated notes to `conductor/inbox.md`; `/conductor` reads it at boot and `/checkpoint` folds it into pulse, relay, rules and ADRs, then empties it. Refresh offers the new index line.
+
 ## 3.5.11 — 2026-12-01
 - CHANGELOG (back-filled from 3.0.0) and `RELEASING.md` added. Releases are tagged `v{version}`.
 - `scripts/check.sh` fails when the top CHANGELOG entry doesn't match `plugin.json`.

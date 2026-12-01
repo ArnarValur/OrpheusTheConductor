@@ -35,6 +35,7 @@ This is the route by which template changes reach a current-shape repo after a p
 4. **Secrets ignore** — SKILL.md Step 13c. It appends only what is missing and reports it; pass any "already committed" list to the human as is.
 5. **Drift checklist** — check these files and list what you find for the human (fix nothing unasked):
    - `conductor/index.md` has writer notes, but its header line doesn't list `/checkpoint` as a lazy-link flipper (`grep -q 'written by' conductor/index.md && ! grep -q '/checkpoint.*turn a lazy entry into a link' conductor/index.md`) → offer and ask first to replace that one line with the current line from `<plugin-root>/templates/index.md`.
+   - `conductor/index.md` has writer notes but no Inbox line (`! grep -q 'inbox.md' conductor/index.md`) → offer and ask first to add the Inbox line from `<plugin-root>/templates/index.md` under Hot.
    - `conductor/agent-rules/technical.md` or `behavioral.md` exists while `conductor/index.md` still lists it as a plain path → offer and ask first to flip that line to a link.
    - `conductor/workflow.md` marks tasks in `tracks.md` (``grep -nE '(Edit|Stage|In|from|in) `tracks\.md`' conductor/workflow.md`` finds the old wording) → tasks live in each track's `plan.md`; `tracks.md` holds one line per track. The current wording is in `<plugin-root>/templates/workflow-light.md` / `workflow-strict.md`.
    - A `tracks.md` one-liner whose pointer lacks the domain (`→ tracks/<track-id>/plan.md`) → it should read `→ tracks/<domain>/<track-id>/plan.md`.

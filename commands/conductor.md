@@ -43,6 +43,7 @@ When the user invokes `/conductor`, restore working context from `conductor/` an
 | `conductor/workflow.md` | whole file |
 | `conductor/agent-rules/behavioral.md` | whole file, when present |
 | `conductor/context.md` (glossary) | whole file, when present |
+| `conductor/inbox.md` | whole file, when present — notes from chat agents waiting for `/checkpoint` |
 
 Budget: the hot set should land around **300–400 lines total**. If it balloons past that, a state file is breaking its cap — flag it in the status report.
 
@@ -74,6 +75,7 @@ Budget: the hot set should land around **300–400 lines total**. If it balloons
 📋 Next: {top of pulse § Next queue}
 🧠 Last session: {relay last entry — one-line what + status}
 ✏️ Edited outside Code: {changed conductor/ files from Step 1.3, or omit the line when none}
+📥 Inbox: {N entries waiting for /checkpoint, or omit the line when inbox.md is absent or empty}
 
 Ready. What's our heading?
 ```

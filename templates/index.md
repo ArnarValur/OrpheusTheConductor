@@ -15,6 +15,7 @@
 - [Workflow](./workflow.md) — the two laws + task lifecycle · written by the human (init creates it; an upgrade may insert the two laws)
 - Behavioral rules — `agent-rules/behavioral.md` _(lazy)_ · written by `/checkpoint`, only with the human's approval
 - Glossary — `context.md` _(lazy)_ · written by `/grill` and `/new-track`, approved terms only (a brownfield init may seed it)
+- Inbox — `inbox.md` _(lazy)_ · chat agents append dated notes; `/checkpoint` folds them in and empties it
 
 ## Warm — when work enters the domain
 
