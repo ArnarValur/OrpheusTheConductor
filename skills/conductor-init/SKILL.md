@@ -24,6 +24,7 @@ Copy this checklist into your reply and tick it as you go:
 - [ ] Step 11c Boot hook for cloud sessions (both paths, below)
 - [ ] Step 13b Vault link (both paths, below)
 - [ ] Step 13c Secrets ignore (both paths, below)
+- [ ] Step 13d Version stamp (both paths, below)
 ```
 
 - **Existing `conductor/`** → [references/upgrade.md](references/upgrade.md): retires v2.x remnants, refreshes a current conductor, or upgrades an old-shape one. It never rewrites state.
@@ -74,7 +75,7 @@ This gives the repo `/conductor` (boot: hot set only, warm-load table, ~10-line 
 **Invariants for emitted files — hold them on every template edit:**
 
 - Halt messages give the git-history recovery commands and never point at `/conductor-init` — consumer repos may not carry it.
-- No plugin-root path, no mention of the Orpheus plugin, no file init does not emit.
+- No plugin-root path, no dependency on the installed plugin, no file init does not emit. One exception: the read-only release check (`/conductor` Step 1.4, the boot hook) reads the public Orpheus repo and stays silent when offline.
 - No static live-state — instructions say "enumerate live".
 - `/checkpoint` carries no `disable-model-invocation` lock and no wording that limits when Claude may run it.
 
@@ -120,6 +121,17 @@ bash "${CLAUDE_PLUGIN_ROOT}/skills/conductor-init/scripts/secrets-gitignore.sh"
 ```
 
 It appends any missing `docs/keys/`, `*.env` and `.obsidian/` rule to `conductor/.gitignore` (never replaces it) and commits only that file. If it lists files that are already committed, pass the list to the human as is: they stay in git history, and the human decides whether to rotate or purge them. Never rewrite history yourself.
+
+## Step 13d: Version stamp
+
+Last step of a fresh init and of every refresh or upgrade: write the plugin version this conductor now matches, so boot can tell when a newer release is out.
+
+```bash
+v=$(sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' "${CLAUDE_PLUGIN_ROOT}/.claude-plugin/plugin.json" | head -n 1)
+[ -n "$v" ] && printf '%s\n' "$v" > conductor/.orpheus-version
+```
+
+Write it only after the commands and hook are current (a refresh where the human kept a differing command still stamps: kept edits are the project's choice). Commit with a pathspec: `git commit -m "chore: orpheus version stamp" -- conductor/.orpheus-version` (`git -C conductor … -- .orpheus-version` when `conductor/.git` exists).
 
 ## Gotchas
 

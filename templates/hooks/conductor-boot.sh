@@ -5,8 +5,21 @@
 cd "${CLAUDE_PROJECT_DIR:-$PWD}" 2>/dev/null || exit 0
 [ -f conductor/pulse.md ] || exit 0
 
+# Update notice: this conductor's stamp vs the latest Orpheus release. Read-only, 2 s cap, silent when
+# offline or when ORPHEUS_UPDATE_CHECK=off.
+update_notice() {
+  [ "${ORPHEUS_UPDATE_CHECK:-on}" = "off" ] && return 0
+  have=$(head -n 1 conductor/.orpheus-version 2>/dev/null | tr -d '[:space:]')
+  latest=$(curl -fsS -m 2 "https://raw.githubusercontent.com/ArnarValur/OrpheusTheConductor/main/.claude-plugin/plugin.json" 2>/dev/null \
+    | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
+  [ -n "$latest" ] && [ "$have" != "$latest" ] || return 0
+  [ -n "$have" ] && [ "$(printf '%s\n%s\n' "$have" "$latest" | sort -V | tail -n 1)" = "$have" ] && return 0
+  echo "🔔 Orpheus $latest is out (this conductor: ${have:-before 3.7}). Refresh this conductor when it suits; its own rules are kept."
+}
+
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
   echo "🎵 This repo has a conductor/ — run /conductor to boot, /checkpoint to end."
+  update_notice
   exit 0
 fi
 
@@ -14,6 +27,7 @@ section() { awk -v h="$2" '/^## /{a=(index($0,h)==4)} a' "$1" 2>/dev/null; }
 {
   echo "# Conductor snapshot (cloud session, read-only)"
   echo
+  update_notice
   section conductor/pulse.md "📍 Now"
   section conductor/pulse.md "📋 Next"
   echo

@@ -2,6 +2,10 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.7.0 — 2026-12-01
+- **Version stamp.** `/conductor-init` writes `conductor/.orpheus-version` (the release this conductor matches) at the end of every fresh init, refresh and upgrade.
+- **Update notice.** The boot hook (local and cloud) and `/conductor` compare the stamp with the latest release on GitHub and print one 🔔 line when a newer one is out. Read-only, 2–3 s cap, silent when offline; `ORPHEUS_UPDATE_CHECK=off` turns it off. Boot never updates anything.
+
 ## 3.6.0 — 2026-12-01
 - **Boot diet.** `/conductor` reads only `## The Two Laws` from `workflow.md` and only `## Active` from `tracks.md`; the full workflow loads when work starts and the glossary moved to warm (naming, specs, domain questions). Target 150–250 lines per boot, hard ceiling 400. Older `workflow.md` files without the heading are read whole, with a warning; refresh offers to insert the section.
 - drift-watchdog counts the whole boot hot set against 400 lines.

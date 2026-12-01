@@ -42,6 +42,7 @@ This is the route by which template changes reach a current-shape repo after a p
    - `conductor/workflow.md` marks tasks in `tracks.md` (``grep -nE '(Edit|Stage|In|from|in) `tracks\.md`' conductor/workflow.md`` finds the old wording) → tasks live in each track's `plan.md`; `tracks.md` holds one line per track. The current wording is in `<plugin-root>/templates/workflow-light.md` / `workflow-strict.md`.
    - A `tracks.md` one-liner whose pointer lacks the domain (`→ tracks/<track-id>/plan.md`) → it should read `→ tracks/<domain>/<track-id>/plan.md`.
    - `metadata.json` files under `conductor/tracks/` → retired; delete at leisure.
+5b. **Version stamp** — SKILL.md Step 13d.
 6. **Commit** only what changed, with a pathspec so nothing the human already staged rides along: `git commit -m "chore: refresh conductor commands" -- .claude/commands/conductor.md .claude/commands/checkpoint.md` in the parent repo, unless the parent ignores them (`git check-ignore -q .claude/commands`); `index.md` with `git -C conductor commit -m … -- index.md` when `conductor/.git` exists, otherwise `git commit -m … -- conductor/index.md`.
 7. **Report** in ≤8 lines — commands (current / refreshed / kept), index, vault, secrets ignore, checklist items — and halt.
 
@@ -83,7 +84,7 @@ Add any items from the **1b.R drift checklist** that apply.
 
 ### 1b.4 Report and halt
 
-Before reporting, run **SKILL.md Step 13b** (Obsidian vault link) — idempotent; its only repo footprint is the gitignored `conductor/memory` symlink.
+Before reporting, run **SKILL.md Step 13b** (Obsidian vault link) and **Step 13d** (version stamp) — idempotent; its only repo footprint is the gitignored `conductor/memory` symlink.
 
 If structural upgrades changed files and `conductor/.git` exists (private conductor repo), commit them inside it with `git -C conductor` — the parent repo ignores `conductor/`.
 
