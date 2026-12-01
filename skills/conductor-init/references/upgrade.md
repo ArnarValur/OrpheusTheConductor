@@ -44,7 +44,7 @@ This is the route by which template changes reach a current-shape repo after a p
    - A `tracks.md` one-liner whose pointer lacks the domain (`→ tracks/<track-id>/plan.md`) → it should read `→ tracks/<domain>/<track-id>/plan.md`.
    - `metadata.json` files under `conductor/tracks/` → retired; delete at leisure.
 5b. **Version stamp** — SKILL.md Step 13d.
-6. **Commit** only what changed, with a pathspec so nothing the human already staged rides along: `git commit -m "chore: refresh conductor commands" -- .claude/commands/conductor.md .claude/commands/checkpoint.md` in the parent repo, unless the parent ignores them (`git check-ignore -q .claude/commands`); `index.md` with `git -C conductor commit -m … -- index.md` when `conductor/.git` exists, otherwise `git commit -m … -- conductor/index.md`.
+6. **Commit** only what changed, with a pathspec so nothing the human already staged rides along: `git commit -m "chore: refresh conductor commands" -- .claude/commands/conductor.md .claude/commands/checkpoint.md .claude/commands/conductor-update.md` in the parent repo, unless the parent ignores them (`git check-ignore -q .claude/commands`); `index.md` with `git -C conductor commit -m … -- index.md` when `conductor/.git` exists, otherwise `git commit -m … -- conductor/index.md`.
 7. **Report** in ≤8 lines — commands (current / refreshed / kept), index, vault, secrets ignore, checklist items — and halt.
 
 ### 1b.2 Structural upgrades (safe, non-destructive)

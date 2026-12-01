@@ -22,13 +22,13 @@ if [ ! -d .claude/commands ]; then
   printf 'SKIP .claude/commands: directory not present\n'
 else
   bad=""
-  for c in conductor checkpoint; do
+  for c in conductor checkpoint conductor-update; do
     if [ ! -f ".claude/commands/$c.md" ] || ! grep -v '^<!-- Template:' "templates/commands/$c.md" | diff -q - ".claude/commands/$c.md" >/dev/null 2>&1; then
       bad="${bad:+$bad, }$c.md"
     fi
   done
   if [ -z "$bad" ]; then
-    printf 'OK   self-host commands: .claude/commands/{conductor,checkpoint}.md match templates\n'
+    printf 'OK   self-host commands: .claude/commands/{conductor,checkpoint,conductor-update}.md match templates\n'
   else
     printf 'FAIL self-host commands: drift in %s\n' "$bad"
     rc=1

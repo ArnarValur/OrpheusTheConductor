@@ -31,4 +31,4 @@
 
 - Archives — `pulse-archive/` (trimmed relay entries, old state) · written by `/checkpoint`
 - [Scratchpad](./scratchpad.md) — notes
-- Version stamp — `.orpheus-version` — the Orpheus release this conductor matches · written by init on every refresh
+- Version stamp — `.orpheus-version` — the Orpheus release this conductor matches · written by init on every refresh and by `/conductor-update`

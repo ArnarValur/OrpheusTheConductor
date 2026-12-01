@@ -7,7 +7,7 @@ description: Sets up Orpheus's conductor/ folder in a project, or refreshes an e
 
 Plugin root for this run: `${CLAUDE_PLUGIN_ROOT}` — the reference files write it as `<plugin-root>`. Every conductor read and write targets `conductor/` in the project root.
 
-**Shape contract (v3.1):** init emits a state-only pulse, a story-only relay, a workflow carrying the two laws, a static index, and self-contained `/conductor` + `/checkpoint` commands. Emitted files never reference `/conductor-init` and never hold static live-state — they say "enumerate live".
+**Shape contract (v3.1):** init emits a state-only pulse, a story-only relay, a workflow carrying the two laws and a local-rules section, a static index, a version stamp, and self-contained `/conductor`, `/checkpoint` and `/conductor-update` commands. Emitted files never reference `/conductor-init` and never hold static live-state — they say "enumerate live".
 
 If you loaded this skill on your own (the user didn't ask to set up, refresh or upgrade the conductor), confirm before the first write — init creates files and commits.
 
@@ -48,11 +48,11 @@ grep -qi 'orpheus: hands-off' conductor/agent-rules/behavioral.md 2>/dev/null &&
 
 ## Step 11b: Emit the commands
 
-Both paths put the two self-contained commands in `.claude/commands/`. Compare first:
+Both paths put the three self-contained commands in `.claude/commands/`. Compare first:
 
 ```bash
 mkdir -p .claude/commands
-for c in conductor checkpoint; do
+for c in conductor checkpoint conductor-update; do
   src="${CLAUDE_PLUGIN_ROOT}/templates/commands/$c.md"; dst=".claude/commands/$c.md"
   if [ ! -s "$src" ]; then echo "$c: TEMPLATE UNREADABLE ($src) — stop, start a new session"
   elif [ ! -f "$dst" ]; then echo "$c: missing"
@@ -67,12 +67,12 @@ done
 - Write one file at a time, header comment stripped. The temp file + move means a failed read can never leave an empty command behind:
 
 ```bash
-c=conductor   # or: c=checkpoint
+c=conductor   # or: c=checkpoint, c=conductor-update
 src="${CLAUDE_PLUGIN_ROOT}/templates/commands/$c.md"; dst=".claude/commands/$c.md"
 [ -s "$src" ] && grep -v '^<!-- Template:' "$src" > "$dst.tmp" && command mv -f "$dst.tmp" "$dst" && echo "$c: written" || { command rm -f "$dst.tmp"; echo "⚠️ $c not written"; }
 ```
 
-This gives the repo `/conductor` (boot: hot set only, warm-load table, ~10-line status) and `/checkpoint` (pulse rewrite, one relay entry, lesson graduation, fold to main) **with no plugin dependency**.
+This gives the repo `/conductor` (boot: hot set only, warm-load table, ~10-line status), `/checkpoint` (pulse rewrite, one relay entry, lesson graduation, fold to main) and `/conductor-update` (later releases, with judgement, as a PR) **with no plugin dependency**. `/conductor-update` fetches the release from the public Orpheus repo, so it works in cloud sessions too.
 
 **Invariants for emitted files — hold them on every template edit:**
 

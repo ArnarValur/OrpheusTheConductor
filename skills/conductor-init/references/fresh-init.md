@@ -264,7 +264,7 @@ Strip the `<!-- Template: ... -->` header comment from each emitted file.
 
 ## Step 11b: Emit the commands
 
-Run **SKILL.md Step 11b**. On a fresh init both files are `missing`, so it writes them. Then run **SKILL.md Step 11c** (boot hook for cloud sessions).
+Run **SKILL.md Step 11b**. On a fresh init all three commands are `missing`, so it writes them. Then run **SKILL.md Step 11c** (boot hook for cloud sessions).
 
 ---
 

@@ -14,7 +14,7 @@ update_notice() {
     | sed -n 's/.*"version"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1)
   [ -n "$latest" ] && [ "$have" != "$latest" ] || return 0
   [ -n "$have" ] && [ "$(printf '%s\n%s\n' "$have" "$latest" | sort -V | tail -n 1)" = "$have" ] && return 0
-  echo "🔔 Orpheus $latest is out (this conductor: ${have:-before 3.7}). Refresh this conductor when it suits; its own rules are kept."
+  echo "🔔 Orpheus $latest is out (this conductor: ${have:-before 3.7}). Run /conductor-update when it suits; it keeps this project's own rules and ships a PR."
 }
 
 if [ "${CLAUDE_CODE_REMOTE:-}" != "true" ]; then
