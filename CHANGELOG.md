@@ -2,6 +2,14 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.7.3 — 2026-12-01
+Fixes from the first live run (Cassini):
+- `/conductor-update` works in git worktrees (temp dir from `git rev-parse --git-dir`) and does its writes in its own worktree from `origin/main`, never in the human's checkout.
+- Unstamped conductors: the shape is estimated from what is present and every CHANGELOG entry newer than it is read (Cassini was 3.1-shaped and lacked all of 3.6).
+- Stops and asks when the pulse, relay or recent commits mention a rules change that is in no file yet.
+- Step 4 table: `CLAUDE.md` fallback row; `index.md` handled line by line; `conductor/.gitignore` created when absent and treated as ❓ when a project rule governs ignore files.
+- Quieter hands-off check; literal commit paths (zsh); template headers say v3.7.
+
 ## 3.7.2 — 2026-12-01
 - **`/conductor-update`**, a third self-contained command emitted by `/conductor-init`. It reads the project's own rules first (Local rules, agent rules, local blocks, pulse) and stops when the moment is wrong, fetches the release and the stamp's base from the public repo by tag, and sorts every change into ✅ Safe (applied), 🔒 Local (kept) and ❓ Conflict (asked, one question each). It writes on a branch, stamps the new version and opens a PR; it never merges and never touches state files. Works in cloud sessions.
 - The 🔔 boot line now points at `/conductor-update`.

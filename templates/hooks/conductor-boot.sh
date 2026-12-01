@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Template: Orpheus v3.1 | Emitted into consumer repos at .claude/hooks/conductor-boot.sh. SessionStart hook. Self-contained, read-only.
+# Template: Orpheus v3.7 | Emitted into consumer repos at .claude/hooks/conductor-boot.sh. SessionStart hook. Self-contained, read-only.
 # Local session: one reminder line. Cloud session (CLAUDE_CODE_REMOTE=true, e.g. a project thread): a read-only
 # snapshot of the conductor's hot set plus the thread rules, so the session starts oriented without /conductor.
 cd "${CLAUDE_PROJECT_DIR:-$PWD}" 2>/dev/null || exit 0
