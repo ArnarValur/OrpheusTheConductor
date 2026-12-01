@@ -15,7 +15,7 @@ Loaded by SKILL.md when `conductor/` already exists. `<plugin-root>` is the path
 
 ### 1b.0 Retire Antigravity remnants (v2.x → v3.x)
 
-If this project carries v2.x Antigravity remnants — a `.agents/workflows/` directory, a root `plugin.json` named `the-oracle`, or `TheOracle`-headed files — run the **[Migrate protocol](<plugin-root>/protocols/migrate.md)** first: it retires the deploy copies, confirms the Orpheus plugin, and ships the secrets `.gitignore` (ADR 0005), all while preserving `conductor/` state. Then continue below.
+If this project carries v2.x Antigravity remnants — a `.agents/workflows/` directory, a root `plugin.json` named `the-oracle`, or `TheOracle`-headed files — run the **[Migrate protocol](<plugin-root>/protocols/migrate.md)** first: it retires the deploy copies, confirms the Orpheus plugin, and ships the secrets `.gitignore` (ADR 0005, SKILL.md Step 13c), all while preserving `conductor/` state. Then continue below.
 
 ### 1b.1 Detect conductor shape
 
@@ -32,14 +32,15 @@ This is the route by which template changes reach a current-shape repo after a p
 1. **Commands** — SKILL.md Step 11b: compare each emitted command with its template; write it if missing; if it differs, show the diff and ask before overwriting.
 2. **Index** — if `conductor/index.md` carries no writer notes (`grep -q 'written by' conductor/index.md` fails), offer to re-render it from `<plugin-root>/templates/index.md`: strip the header comment, substitute the project name, and turn plain-path entries into links for files that exist. Ask first — it's a map, not state, but the human may have edited it.
 3. **Vault** — SKILL.md Step 13b.
-4. **Drift checklist** — check these files and list what you find for the human (fix nothing unasked):
+4. **Secrets ignore** — SKILL.md Step 13c. It appends only what is missing and reports it; pass any "already committed" list to the human as is.
+5. **Drift checklist** — check these files and list what you find for the human (fix nothing unasked):
    - `conductor/index.md` has writer notes, but its header line doesn't list `/checkpoint` as a lazy-link flipper (`grep -q 'written by' conductor/index.md && ! grep -q '/checkpoint.*turn a lazy entry into a link' conductor/index.md`) → offer and ask first to replace that one line with the current line from `<plugin-root>/templates/index.md`.
    - `conductor/agent-rules/technical.md` or `behavioral.md` exists while `conductor/index.md` still lists it as a plain path → offer and ask first to flip that line to a link.
    - `conductor/workflow.md` marks tasks in `tracks.md` (``grep -nE '(Edit|Stage|In|from|in) `tracks\.md`' conductor/workflow.md`` finds the old wording) → tasks live in each track's `plan.md`; `tracks.md` holds one line per track. The current wording is in `<plugin-root>/templates/workflow-light.md` / `workflow-strict.md`.
    - A `tracks.md` one-liner whose pointer lacks the domain (`→ tracks/<track-id>/plan.md`) → it should read `→ tracks/<domain>/<track-id>/plan.md`.
    - `metadata.json` files under `conductor/tracks/` → retired; delete at leisure.
-5. **Commit** only what changed, with a pathspec so nothing the human already staged rides along: `git commit -m "chore: refresh conductor commands" -- .claude/commands/conductor.md .claude/commands/checkpoint.md` in the parent repo, unless the parent ignores them (`git check-ignore -q .claude/commands`); `index.md` with `git -C conductor commit -m … -- index.md` when `conductor/.git` exists, otherwise `git commit -m … -- conductor/index.md`.
-6. **Report** in ≤8 lines — commands (current / refreshed / kept), index, vault, checklist items — and halt.
+6. **Commit** only what changed, with a pathspec so nothing the human already staged rides along: `git commit -m "chore: refresh conductor commands" -- .claude/commands/conductor.md .claude/commands/checkpoint.md` in the parent repo, unless the parent ignores them (`git check-ignore -q .claude/commands`); `index.md` with `git -C conductor commit -m … -- index.md` when `conductor/.git` exists, otherwise `git commit -m … -- conductor/index.md`.
+7. **Report** in ≤8 lines — commands (current / refreshed / kept), index, vault, secrets ignore, checklist items — and halt.
 
 ### 1b.2 Structural upgrades (safe, non-destructive)
 
@@ -56,7 +57,8 @@ Apply in order. If a target file already exists with user content, ask before ov
    [ ! -f conductor/scratchpad.md ] && printf '%b\n' "# Scratchpad\n\nUse this scratchpad to quickly write down notes, ideas, thoughts, or reminders." > conductor/scratchpad.md
    ```
 
-5. **Preserve everything else.** Do NOT touch `conductor/pulse.md`, `conductor/relay.md`, `conductor/tracks.md`, `conductor/tracks/`, `conductor/pulse-archive/` contents, `conductor/agent-rules/` contents, `conductor/project-context.md`, or `conductor/code_styleguides/`.
+5. **Ship the secrets ignore** — SKILL.md Step 13c.
+6. **Preserve everything else.** Do NOT touch `conductor/pulse.md`, `conductor/relay.md`, `conductor/tracks.md`, `conductor/tracks/`, `conductor/pulse-archive/` contents, `conductor/agent-rules/` contents, `conductor/project-context.md`, or `conductor/code_styleguides/`.
 
 ### 1b.3 Hand-migration checklist
 

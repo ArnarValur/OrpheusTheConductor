@@ -50,9 +50,9 @@ Rewrite the file from scratch. **State only, cap ~60 lines.** Exactly these sect
 
 ---
 
-## Step 2: Append ONE relay entry — ≤10 lines
+## Step 2: Prepend ONE relay entry — ≤10 lines
 
-Add one entry to `conductor/relay.md`, newest first:
+Add one entry at the top of `conductor/relay.md` (newest first):
 
 ```markdown
 ## {YYYY-MM-DD} — {short title}
@@ -62,7 +62,7 @@ Add one entry to `conductor/relay.md`, newest first:
 - **Next:** {suggested next moves}
 ```
 
-**Guardrail:** if relay now exceeds **12 entries**, keep the newest **8** and move the rest to `conductor/pulse-archive/relay-pre-{YYYYMMDD}.md` (create the file; append if it exists).
+**Guardrail:** if relay now exceeds **12 entries**, keep the newest **8** and move the rest to `conductor/pulse-archive/relay-pre-{YYYYMMDD}.md`, named with today's date (create the file; append if it exists).
 
 ---
 
@@ -71,8 +71,8 @@ Add one entry to `conductor/relay.md`, newest first:
 A lesson that stays in the transcript is lost — only repo files bind.
 
 - **Technical lesson** (about the code, stack, or tooling): write to `conductor/agent-rules/technical.md` — create the file on first use and flip its plain-path line in `conductor/index.md` into a link. **Automatic, no confirmation needed.**
-- **Behavioral lesson** (how the human wants the agent to work): **never ask at checkpoint** — a checkpoint asks no questions, because the human often switches away while it runs. Raise a lesson with the human when it happens, mid-session, never at the end; at checkpoint write only the ones the human approved then, otherwise skip silently.
-- **One fact, one home:** when a new lesson supersedes an existing rule, replace that rule in place instead of appending. Backstop cap: `behavioral.md` ≤ **10 rules**, `technical.md` ≤ **15 rules** — when at cap, consolidate or retire a stale rule before adding another.
+- **Behavioral lesson** (how the human wants the agent to work): **never ask at checkpoint** — a checkpoint asks no questions, because the human often switches away while it runs. Raise a lesson with the human when it happens, mid-session, never at the end; at checkpoint write only the ones the human approved then, otherwise skip silently. Write them to `conductor/agent-rules/behavioral.md` — create the file on first use and flip its plain-path line in `conductor/index.md` into a link.
+- **One fact, one home:** when a new lesson supersedes an existing rule, replace that rule in place instead of appending. Backstop cap: `behavioral.md` ≤ **10 rules**, `technical.md` ≤ **15 rules** — when `technical.md` is at cap, consolidate or retire a stale rule before adding another. When `behavioral.md` is at cap, write nothing: its rules were approved by the human, so add a Next-queue line naming the waiting lesson, and the human picks what to retire.
 
 No lessons this session → skip silently.
 

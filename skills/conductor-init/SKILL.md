@@ -22,6 +22,7 @@ Copy this checklist into your reply and tick it as you go:
 - [ ] Steps 2–13  No conductor/ → references/fresh-init.md
 - [ ] Step 11b Emit the commands (both paths, below)
 - [ ] Step 13b Vault link (both paths, below)
+- [ ] Step 13c Secrets ignore (both paths, below)
 ```
 
 - **Existing `conductor/`** → [references/upgrade.md](references/upgrade.md): retires v2.x remnants, refreshes a current conductor, or upgrades an old-shape one. It never rewrites state.
@@ -85,6 +86,16 @@ bash "${CLAUDE_PLUGIN_ROOT}/skills/conductor-init/scripts/vault-link.sh"
 ```
 
 It skips quietly when `~/Documents/10 Projects/` doesn't exist (that folder is the opt-in). Otherwise it links `~/Documents/10 Projects/<project>/conductor → <repo>/conductor` (the vault IS the conductor — never a copy or sync; `<project>/` is a real folder for the human's own hub notes) and `conductor/memory → ~/.claude/projects/<slug>/memory`, gitignored and committed on its own. If it reports a real folder in the way, pass that message to the human as is — never move or delete the folder yourself.
+
+## Step 13c: Secrets ignore (ADR 0005)
+
+Run on fresh inits (Step 7) and on every refresh or upgrade, from the project root:
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/skills/conductor-init/scripts/secrets-gitignore.sh"
+```
+
+It appends any missing `docs/keys/`, `*.env` and `.obsidian/` rule to `conductor/.gitignore` (never replaces it) and commits only that file. If it lists files that are already committed, pass the list to the human as is: they stay in git history, and the human decides whether to rotate or purge them. Never rewrite history yourself.
 
 ## Gotchas
 

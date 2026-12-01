@@ -1,4 +1,4 @@
-# Orpheus v3.5
+# Orpheus
 
 > A conductor, not a copilot.
 
@@ -38,6 +38,10 @@ Plus **drift-watchdog**, a background agent that warns when the conductor falls 
 | `agent-rules/` | Lessons learned |
 
 Want the notes private? Make `conductor/` its own git repo and ignore it in the main one. Orpheus then commits there instead.
+
+## Credits
+
+Orpheus started out inspired by the Conductor extension for gemini-cli, and grew its own way from there.
 
 ## License
 
