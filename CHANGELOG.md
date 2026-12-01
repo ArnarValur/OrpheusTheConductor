@@ -2,6 +2,11 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.5.13 — 2026-12-01
+- `/checkpoint` stages by pathspec: its own writes plus the phone/vault edits `/conductor` saw at boot. Your live mid-session edits stay out and are listed.
+- Fetch before folding; on `main`, merge `origin/main` (never rebase), keeping the fresh pulse and both relay sides.
+- Work branches and worktrees: the checkpoint commit is cherry-picked onto `main` where it is checked out (or a temporary worktree), never a branch merge. A conflict leaves it safely on the branch.
+
 ## 3.5.12 — 2026-12-01
 - New `protocols/conductor-writes.md`: one home for the glossary batch, the ADR test and batch, the index touch, the commit step and the question rule. `/grill` and `/new-track` point to it.
 - `/grill` and `/new-track` commit only the files they wrote (pathspec), never all of `conductor/`.
