@@ -297,7 +297,7 @@ git check-ignore -q .claude/commands || { git add .claude/commands/ && git commi
 
 If `.docs/` was migrated in Step 7b, include its removal in the same commit (or a separate `chore: migrate .docs/ → conductor/docs/` commit — your call based on cleanliness).
 
-Run **SKILL.md Step 13b** (Obsidian vault link) and **Step 13d** (version stamp), then announce completion:
+Run **SKILL.md Step 13b** (Obsidian vault link), **Step 13d** (version stamp) and **Step 13e** (fleet row), then announce completion:
 
 > "✅ Conductor initialized. Your project is ready."
 >

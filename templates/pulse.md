@@ -2,6 +2,7 @@
 # Pulse — {PROJECT_NAME}
 
 > **Updated:** {DATE} — initialized
+> **Captain:** ⚪ Nothing for you
 > State only, cap ~60 lines. Rewritten from scratch at every checkpoint —
 > if you are appending to this file, you are doing it wrong.
 

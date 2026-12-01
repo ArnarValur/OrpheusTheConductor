@@ -6,7 +6,7 @@ description: Save session state — rewrite pulse, append one relay entry, gradu
 
 # Checkpoint — Save Session State
 
-When the user invokes `/checkpoint`, persist the session in five writes and a git fold. Each fact lands in exactly one home — never retell, point.
+When the user invokes `/checkpoint`, persist the session in five writes, a git fold and one fleet row. Each fact lands in exactly one home — never retell, point.
 
 ---
 
@@ -44,6 +44,7 @@ Rewrite the file from scratch. **State only, cap ~60 lines.** Exactly these sect
 # Pulse — {project}
 
 > **Updated:** {YYYY-MM-DD HH:MM} by checkpoint
+> **Captain:** {🔴/🟡/⚪} {what needs the human, or "Nothing for you"}
 
 ## 📍 Now — what runs where
 ## 🚀 Active tracks
@@ -52,6 +53,7 @@ Rewrite the file from scratch. **State only, cap ~60 lines.** Exactly these sect
 ## 📌 Parked
 ```
 
+- **Captain:** one line, ≤80 characters, for a human who runs many projects at once. 🔴 the work cannot move until they act (a PR to merge, a question, a decision). 🟡 something for them when they have time (a test, a review that blocks nothing). ⚪ "Nothing for you". Name the action, not the topic: "Merge PR #12 (export fix)", never "Export work". Add the link (PR, thread) in Step 6b when there is one. Derive it from Blockers, Next queue and open PRs; never ask.
 - **📍 Now:** enumerate live at write time — services, environments, branches in flight. Never copy the previous pulse's claims forward unverified.
 - **🚀 Active tracks:** one line each + pointer to the track plan.
 - **⚠️ Blockers:** real and current only. Empty is healthy.
@@ -140,6 +142,30 @@ Shared truth lives on `main`. **Cloud session** (`CLAUDE_CODE_REMOTE=true`, e.g.
 
 ---
 
+## Step 6b: Report to the fleet
+
+The fleet board is one note, `Fleet.md`, at the root of the human's vault: one row per project saying what needs the human. This project rewrites **its own row only**, from the pulse's `Captain:` line. Never touch another project's row, never ask a question here, never fail the checkpoint over it.
+
+Row: `| {🔴/🟡/⚪} | {project} | {ask} | {https link or empty} | {YYYY-MM-DD HH:MM} | {🏠 or ☁️} |`. The project is the repo folder's name. Strip `|` from the ask.
+
+**Local session:** the board is `${ORPHEUS_FLEET:-$HOME/Documents/Fleet.md}`. Skip silently when `ORPHEUS_FLEET=off` or when the folder holding it does not exist. Otherwise fill `S` (dot), `A` (ask) and `L` (link) and run:
+
+```bash
+fleet="${ORPHEUS_FLEET:-$HOME/Documents/Fleet.md}"
+if [ "$fleet" != off ] && [ -d "$(dirname "$fleet")" ]; then
+  P="$(basename "$(git rev-parse --show-toplevel)")"
+  A="$(printf '%s' "$A" | tr '|\n' '/ ')"
+  R="| $S | $P | $A | $L | $(date '+%Y-%m-%d %H:%M') | 🏠 |"
+  [ -f "$fleet" ] || printf '%s\n' '---' 'tags: [meta/index]' 'status: index' "created: $(date +%F)" 'source: claude' '---' '# Fleet' '' '> [!summary] One row per project: what needs you. Each conductor rewrites only its own row at /checkpoint.' '' '| | Project | Needs you | Link | Updated | Where |' '|---|---|---|---|---|---|' > "$fleet"
+  P="$P" R="$R" awk '{L[++n]=$0; split($0,f,"|"); x=f[3]; gsub(/^[ \t]+|[ \t]+$/,"",x); if (x==ENVIRON["P"] && !hit) hit=n; if ($0 ~ /^\|/) last=n}
+    END{for(i=1;i<=n;i++){if(i==hit){print ENVIRON["R"]; continue} print L[i]; if(!hit && i==last) print ENVIRON["R"]}}' "$fleet" > "$fleet.tmp.$$" && mv "$fleet.tmp.$$" "$fleet"
+fi
+```
+
+**Cloud session** (`CLAUDE_CODE_REMOTE=true`): when vault tools are connected (a `vault_read` / `vault_edit` pair), follow the vault's own rules call first, read `Fleet.md`, and replace this project's row (or add it under the table) with `🏠` swapped for `☁️` and the time in UTC with a `Z` (`2026-12-01 20:40Z`). Create `Fleet.md` with the header above only if it is missing. No vault tools: add the row to the PR body under `### Fleet row` instead.
+
+---
+
 ## Step 7: Confirm — ≤6 lines
 
 ```text
@@ -147,6 +173,6 @@ Shared truth lives on `main`. **Cloud session** (`CLAUDE_CODE_REMOTE=true`, e.g.
 - pulse rewritten ({N} lines) · relay +1 ({M} entries) · inbox folded: {N entries, or "empty"}
 - lessons graduated: {T technical / B behavioral, or "none"}
 - ADRs: {titles, or "none"} · tracks: {ids, or "none"}
-- folded to main: {yes / conflict, stays on branch} · pushed: {yes / no remote / failed — run `git push`}
+- folded to main: {yes / conflict, stays on branch} · pushed: {yes / no remote / failed — run `git push`} · fleet: {🔴/🟡/⚪ row written, or "skipped"}
 - left out (your live edits): {files, or omit the line}
 ```
