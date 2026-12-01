@@ -1,0 +1,72 @@
+# Changelog
+
+Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
+
+## 3.5.11 — 2026-12-01
+- CHANGELOG (back-filled from 3.0.0) and `RELEASING.md` added. Releases are tagged `v{version}`.
+- `scripts/check.sh` fails when the top CHANGELOG entry doesn't match `plugin.json`.
+- `scripts/check.sh` compares plugin-copy divergences against an exact list of expected lines, instead of any line that mentions `/conductor-init`.
+
+## 3.5.10 — 2026-12-01
+- Secrets ignore (ADR 0005) ships on fresh init and on every refresh or upgrade (`skills/conductor-init/scripts/secrets-gitignore.sh`).
+- `/conductor` raises lessons mid-session; `/checkpoint` writes only the approved ones and never asks.
+- `/checkpoint`: `behavioral.md` is created on first use and linked in the index; at its cap nothing is retired silently. Relay entries are prepended; archives use today's date.
+- One ADR supersede rule: the new ADR carries `## Supersedes`.
+- `/grill` edits `prd.md` in place (no `## Update` blocks). Active tracks use ▶️.
+- Removed the unused `context-map.md` gate.
+
+## 3.5.9 — 2026-12-01
+- Kotlin + Compose style guide (`kotlin.md`).
+
+## 3.5.8 — 2026-11-24
+- `/conductor` boot checks `git status` in `conductor/` to pick up edits made from phone or vault.
+- Dropped the "no command writes" rules on `project-context.md`, `docs/` and the scratchpad.
+
+## 3.5.7 — 2026-10-22
+- `/checkpoint` never asks about behavioral lessons.
+
+## 3.5.6 — 2026-10-20
+- Dropped the leftover "never on its own" `/checkpoint` wording.
+
+## 3.5.5 — 2026-10-15
+- `/conductor-init` refresh checks `index.md` lazy-link drift.
+
+## 3.5.4 — 2026-10-15
+- Bounded relay read at boot, checkpoint lazy-link flip, rules cap.
+- `scripts/check.sh` release and template-sync checker.
+
+## 3.5.3 — 2026-10-13
+- Vaults link under `~/Documents/10 Projects`.
+
+## 3.5.2 — 2026-10-09
+- Dropped manual sign-off, git notes and emergency boilerplate.
+
+## 3.5.1 — 2026-10-09
+- 3.5.0 work restored without the `/checkpoint` lock.
+
+## 3.5.0 — 2026-10-09 (reverted the same day)
+- Skill-rules audit, `/checkpoint` user-only, init refresh path.
+
+## 3.4.1 — 2026-09-29
+- `/conductor-init` handles a private conductor repo.
+
+## 3.4.0 — 2026-09-29
+- `conductor/` can be its own repo; Orpheus's own state moved private.
+
+## 3.3.2 — 2026-09-29
+- Plugin description refreshed.
+
+## 3.3.1 — 2026-09-15
+- The vault IS the conductor: flat link, memory inside `conductor/`.
+
+## 3.3.0 — 2026-09-15
+- Obsidian vault wrapper (conductor + memory symlinks).
+
+## 3.2.0 — 2026-09-15
+- drift-watchdog background agent. Boot warns when the pulse is older than 14 days.
+
+## 3.1.0 — 2026-08-05
+- v3.1 conductor rebuild (ADR 0008). Public release: MIT license, README.
+
+## 3.0.0 — 2026-07-11
+- TheOracle renamed to Orpheus and packaged as a Claude Code plugin, with the v2.x migration protocol.
