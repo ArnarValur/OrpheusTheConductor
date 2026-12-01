@@ -1,0 +1,4 @@
+<!-- Plugin copy — keep in sync with templates/commands/conductor.md (the version /conductor-init emits into consumer repos). Deliberate divergences, and ONLY these: (1) Step 0 may point an uninitialized project at /conductor-init; (2) Step 4 flags old-shape conductors and suggests the init upgrade. Emitted copies must never reference /conductor-init. -->
+  > "`conductor/` is missing — recover it from git history: `git log --oneline --all -- conductor/`, then `git checkout <sha> -- conductor/`."
+  > "Conductor is not initialized. Run `/conductor-init` to set up the project."
+- **Old-shape or unrefreshed conductor** (pulse carries `Session Memory` / `Recently Completed`, or `.claude/commands/conductor.md` is absent): *"⚠️ Conductor needs an upgrade or refresh — run `/conductor-init` (preserves all state; anything needing judgment comes back as a checklist)."*

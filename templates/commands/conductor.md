@@ -90,5 +90,6 @@ Add a warning line only when true — one per condition:
 
 - The two laws in `conductor/workflow.md` govern every write: one fact one home; a ruling binds only when it lands in a repo file.
 - **Only `/checkpoint` writes `pulse.md` and `relay.md`.** Never patch the pulse or add a relay entry mid-session — carry live state to the checkpoint.
+- **Raise a lesson when it happens**, mid-session, never at the end. A technical lesson needs no question. A behavioral lesson (how the human wants you to work) gets one short question then: "Keep this as a rule?" Only a yes makes it a rule, and `/checkpoint` writes it without asking again.
 - When a decision crystallizes mid-session, put it where it lives **now** (propose an ADR for approval, add a D-number to the track plan, or note live state for the pulse rewrite) — don't hold it for checkpoint.
 - End sessions with `/checkpoint`.

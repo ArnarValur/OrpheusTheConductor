@@ -27,7 +27,6 @@ Load all context documents that exist (lazy files may not — that's fine):
 | File | If present, treat as |
 |------|----------------------|
 | `conductor/context.md` | Authoritative current domain glossary |
-| `conductor/context-map.md` | Bounded-context registry (multi-context projects only) |
 | `conductor/prd.md` | Current product scope — features, capabilities, in/out of scope |
 | `conductor/adr/` | Settled decisions — read titles and dates only (`head -3 conductor/adr/*.md`); open an ADR in full only when the interview enters its domain. Never re-litigate without an explicit user request |
 
@@ -126,7 +125,7 @@ If any **PRD updates** were accumulated in Step 5:
    - If no, drop the PRD updates list silently. They can resurface in a later grill.
 2. If `prd.md` already exists, ask:
    > "Want me to update the PRD with what we discussed?"
-   - If yes, apply updates surgically (no rewrite). Append a `## Update — {datetime}` block summarizing the changes.
+   - If yes, apply updates surgically, in place (no rewrite, no `## Update` history blocks). The story of what changed goes in the next relay entry.
 
 ---
 
@@ -194,7 +193,7 @@ While `/grill` is active:
 
 - Ask every multiple-choice question with `AskUserQuestion`; fall back to plain-text options only if the tool fails.
 - `/grill` writes only `context.md`, `prd.md`, approved ADRs, and the one-line link flip in `index.md` (Step 9). Never `pulse.md` or `relay.md` — those belong to `/checkpoint`.
-- Treat ADRs in `conductor/adr/` as settled. Surface them in answers but never edit them; superseding ADRs use the `## Superseded by` link.
+- Treat ADRs in `conductor/adr/` as settled. Surface them in answers but never edit them; a superseding ADR carries a `## Supersedes` link to the old one, and the old file stays untouched.
 - Never auto-create empty stubs for lazy files. Lazy = "exists only when there's something to write."
 - Never write a dead link to `index.md`.
 

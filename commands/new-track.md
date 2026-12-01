@@ -31,7 +31,6 @@ Before any domain-related question or spec interview, load all context documents
 |------|-------------------------|
 | `conductor/project-context.md` | Identity + operational guardrails |
 | `conductor/context.md` | Domain glossary — use these terms verbatim in questions / suggestions |
-| `conductor/context-map.md` | Bounded-context registry — drives Step 2a validation |
 | `conductor/prd.md` | Product scope — surface relevant in-scope features when proposing track scope; surface out-of-scope items to avoid relitigating |
 | `conductor/adr/` | Settled decisions — read titles only (`head -1 conductor/adr/*.md`), then open in full every ADR whose title or text touches this track's area (`grep -li '<key term>' conductor/adr/*.md`; when unsure, open it). Propose ADR-consistent options; never re-litigate without an explicit user request |
 | `conductor/workflow.md` | Strict vs Light — drives plan-generation rules in Step 4 |
@@ -42,22 +41,7 @@ If `conductor/` does not exist, halt with:
 If `conductor/project-context.md` does not exist, halt with:
 > "`conductor/project-context.md` is missing — recover it from git history: `git log --oneline --all -- conductor/project-context.md`, then `git checkout <sha> -- conductor/project-context.md`."
 
-Other files (`context.md`, `prd.md`, `adr/*`, `context-map.md`) are LAZY — their absence is fine. Note absences internally and proceed.
-
----
-
-## Step 2a: Context-Map Validation Gate
-
-**Order matters.** This step runs BEFORE Step 2 (existing-domain parsing). Without this ordering, `tracks.md` domains can shadow the context-map check.
-
-1. If `conductor/context-map.md` does NOT exist, **skip silently** and proceed to Step 2. This is the current behavior for single-context projects.
-2. If `conductor/context-map.md` exists:
-   1. Parse its registered bounded-context names.
-   2. If the user has not yet proposed a domain for this track (typical at this stage), do nothing here — Step 2 will collect a proposal, then re-enter this gate before accepting it.
-   3. If the user has proposed a domain (e.g., they passed it inline as `/new-track --domain booking ...`), validate the proposal against the registered set.
-      - **Valid:** record the validated domain and skip Step 2's "Create new domain" branch.
-      - **Invalid:** halt with:
-        > "Domain `{proposed}` is not registered in `context-map.md`. Valid contexts: {list}. To add a new context, edit `context-map.md` first, then re-run `/new-track`."
+Other files (`context.md`, `prd.md`, `adr/*`) are LAZY — their absence is fine. Note absences internally and proceed.
 
 ---
 
@@ -76,7 +60,6 @@ Present the existing domains to the user:
 If the user creates a new domain:
 
 - Ask for: domain name (lowercase, kebab-case). The domain exists once its first track folder is created — no registry row anywhere.
-- **Re-enter Step 2a with the proposed new domain.** If `context-map.md` exists, the new domain must match a registered context name — otherwise halt with the error from Step 2a.
 - If the domain warrants a caution level, suggest the user add a row to the Caution Levels table in `project-context.md`.
 
 For any domain marked 🔴 (Critical / Tread Carefully) in project-context, warn:
@@ -190,7 +173,7 @@ Present the drafted `plan.md` for user review and approval before writing.
 Add ONE line under the `## Active` section — boot reads only these one-liners, so detail stays in the track folder:
 
 ```markdown
-- 🟢 **{track_id}** — {type}: {one-line state} → tracks/{domain}/{track_id}/plan.md
+- ▶️ **{track_id}** — {type}: {one-line state} → tracks/{domain}/{track_id}/plan.md
 ```
 
 ---

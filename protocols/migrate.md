@@ -42,13 +42,7 @@ If none are present, this is already v3.0 (or greenfield) — halt and report *"
 
    The plugin — not per-project copies — now provides the Commands.
 
-4. **Ship the secrets gitignore** (ADR 0005). If `conductor/.gitignore` is absent, create it so local convenience files stay handy but never travel:
-   ```gitignore
-   # conductor/.gitignore — local convenience files, never committed
-   docs/keys/
-   *.env
-   .obsidian/
-   ```
+4. **Ship the secrets gitignore** (ADR 0005). Run `bash <plugin-root>/skills/conductor-init/scripts/secrets-gitignore.sh` from the project root. It appends `docs/keys/`, `*.env` and `.obsidian/` to `conductor/.gitignore` if missing and lists anything already committed.
    If secrets were **already committed** in history, warn the user — this protocol does not rewrite git history.
 
 5. **Hand back to `/conductor-init` Step 1b.** The index rewrite (static Hot/Warm/Cold map), command emission, two-laws insertion, and the hand-migration checklist for pulse/relay reshaping are Step 1b's job — this protocol only retires the Antigravity layer.

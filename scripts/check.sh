@@ -35,25 +35,34 @@ else
   fi
 fi
 
-# 3. Plugin commands (commands/ vs templates/commands/ allowlist: /conductor-init, old-shape guard, header comment)
-allow='^(<!-- (Template|Plugin copy)|.*(/conductor-init|Old-shape guard:|perform the migration|`conductor/` is missing — recover it from git history))'
+# 3. Plugin commands (commands/ vs templates/commands/): the divergent lines must equal
+#    scripts/divergences/{conductor,checkpoint}.txt exactly — no more, no less.
 bad=""
 for c in conductor checkpoint; do
   if grep -v '^<!-- Template:' "templates/commands/$c.md" 2>/dev/null | grep -q '/conductor-init'; then
     bad="${bad:+$bad, }templates/$c.md(mentions /conductor-init)"
     continue
   fi
-  unallowed=$(diff "templates/commands/$c.md" "commands/$c.md" 2>/dev/null \
-    | sed -n 's/^[<>] //p' | grep -v '^$' \
-    | grep -vE "$allow" || true)
-  if [ -n "$unallowed" ]; then
+  actual=$(diff "templates/commands/$c.md" "commands/$c.md" 2>/dev/null \
+    | sed -n 's/^[<>] //p' | grep -v '^$' | grep -v '^<!-- Template:' || true)
+  expected=$(cat "scripts/divergences/$c.txt" 2>/dev/null || true)
+  if [ "$actual" != "$expected" ]; then
     bad="${bad:+$bad, }$c.md"
   fi
 done
 if [ -z "$bad" ]; then
-  printf 'OK   plugin commands: commands/{conductor,checkpoint}.md match allowlist divergences\n'
+  printf 'OK   plugin commands: commands/{conductor,checkpoint}.md differ only by scripts/divergences/\n'
 else
-  printf 'FAIL plugin commands: unexpected divergence in %s\n' "$bad"
+  printf 'FAIL plugin commands: unexpected divergence in %s (diff templates/commands/ commands/ against scripts/divergences/)\n' "$bad"
+  rc=1
+fi
+
+# 3b. CHANGELOG top entry == plugin.json version
+c_ver=$(sed -n 's/^## \([0-9][0-9.]*\).*/\1/p' CHANGELOG.md 2>/dev/null | head -n 1)
+if [ "$c_ver" = "$p_ver" ]; then
+  printf 'OK   changelog: top entry is %s\n' "$c_ver"
+else
+  printf 'FAIL changelog: top entry (%s) != plugin.json (%s)\n' "${c_ver:-missing}" "${p_ver:-missing}"
   rc=1
 fi
 

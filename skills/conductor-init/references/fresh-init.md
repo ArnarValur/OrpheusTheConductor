@@ -156,6 +156,12 @@ touch conductor/adr/.gitkeep conductor/docs/.gitkeep conductor/agent-rules/.gitk
 printf '%b\n' "# Scratchpad\n\nUse this scratchpad to quickly write down notes, ideas, thoughts, or reminders." > conductor/scratchpad.md
 ```
 
+Then ship the secrets ignore (ADR 0005) before anything in `conductor/` is staged. It appends `docs/keys/`, `*.env` and `.obsidian/` to `conductor/.gitignore` and commits that one file:
+
+```bash
+bash "${CLAUDE_PLUGIN_ROOT}/skills/conductor-init/scripts/secrets-gitignore.sh"
+```
+
 Resulting tree:
 
 ```text
