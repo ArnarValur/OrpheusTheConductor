@@ -2,6 +2,10 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.8.3 — 2026-12-02
+- **Boot hook in project threads.** Verified: a repo's SessionStart hook fires only when the session opens inside that repo. claude.ai project threads open in the folder above the repos, so the hook stayed silent there. The script now boots the repo it lives in when the session folder holds no conductor, so one line in the project instructions (`for f in */.claude/hooks/conductor-boot.sh; do [ -f "$f" ] && bash "$f"; done`) boots every repo in a thread. `/conductor-init` Step 11c tells the human the line.
+- The boot script also reads an own-repo conductor (`pulse.md` at the repo root), and init copies it into a private conductor repo, which cloud sessions clone beside the code repo. Snapshots name their repo.
+
 ## 3.8.2 — 2026-12-01
 - README: the fleet board, the Captain line and the seed command. ADR 0012 in the conductor repo.
 - Upgrade reference: a missing comma in the Step 13b/13d/13e line.

@@ -73,7 +73,7 @@ Pairs to compare (strip the `<!-- Template:` line from a template before compari
 | Project file | Release file |
 |---|---|
 | `.claude/commands/{conductor,checkpoint,conductor-update}.md` | `templates/commands/…` |
-| `.claude/hooks/conductor-boot.sh` | `templates/hooks/conductor-boot.sh` |
+| `.claude/hooks/conductor-boot.sh` (and `conductor/.claude/hooks/conductor-boot.sh` when `conductor/.git` exists) | `templates/hooks/conductor-boot.sh` |
 | `.claude/settings.json` | only the SessionStart hook entry from `templates/hooks/settings.json` (merge in when missing; never replace the file) |
 | `conductor/code_styleguides/<lang>.md` (only guides already here) | `templates/code_styleguides/<lang>.md` |
 | `conductor/index.md` | line by line, never re-rendered: a missing line → add it; a line whose wording the release changed → take the new wording unless the project edited that line (compare with the base, or with older template wording when there is no base) |
