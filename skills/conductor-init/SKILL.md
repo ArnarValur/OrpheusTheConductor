@@ -104,6 +104,10 @@ The plugin is not installed in cloud sessions (claude.ai project threads, Claude
    ```
 
 4. Commit the three paths with a pathspec (`git commit -m "chore: conductor boot hook" -- .claude/hooks/conductor-boot.sh .claude/settings.json CLAUDE.md`), skipping any the parent repo ignores (`git check-ignore -q`). If `.claude/` is ignored, say so: cloud sessions then get only the `CLAUDE.md` line.
+5. **Private conductor repo** — when `conductor/.git` exists, also copy the script to `conductor/.claude/hooks/conductor-boot.sh` (same compare rule) and commit it there: `git -C conductor commit -m "chore: conductor boot hook" -- .claude/hooks/conductor-boot.sh`. A cloud session clones the conductor repo beside the code repo, with `pulse.md` at its root, and the script boots that shape too.
+6. **Project threads** open in the folder above the repos, where no repo's SessionStart hook fires (verified 3.8.3). Tell the human once, at the end of init, to add this line to the claude.ai project's instructions if they work there:
+
+   > At thread start, run `for f in */.claude/hooks/conductor-boot.sh; do [ -f "$f" ] && bash "$f"; done` and follow each snapshot.
 
 ## Step 13b: Obsidian vault link
 
