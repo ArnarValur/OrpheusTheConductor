@@ -41,36 +41,28 @@ These bind every write in this conductor. Everything else in this file is conven
 
 2. **Mark In Progress:** In the track's `plan.md`, change the task from `[ ]` to `[~]`
 
-3. **Plan Approach:**
-   - Review the task requirements and acceptance criteria
-   - Identify any dependencies or blockers
-   - Decide if tests are valuable for this task (complex logic, regressions, integrations)
-
-4. **Execute:**
+3. **Execute:**
    - Implement the feature or fix
-   - Write tests if planned in step 3 (not mandatory but recommended for non-trivial logic)
-   - Verify the implementation works as expected
+   - Write tests where they earn their keep (complex logic, regressions, integrations)
 
-5. **Verify:**
-   - Run any existing tests to ensure nothing is broken: `CI=true <test command>`
-   - Check for obvious regressions
+4. **Test:** Run the existing tests: `CI=true <test command>`
 
-6. **Document Deviations:** If implementation differs from tech stack:
+5. **Document Deviations:** If implementation differs from tech stack:
    - **STOP** implementation
    - Update the **Tech Stack** section of `project-context.md` with the new design
    - Add a dated note explaining the change
    - If the change is architecturally significant (three-criteria ADR test), propose it as an ADR in-session; it is written at `/checkpoint` once approved
    - Resume implementation
 
-7. **Commit Code Changes:**
+6. **Commit Code Changes:**
    - Stage all code changes related to the task
    - Commit with a clear, concise message following conventional commits format
    - Example: `feat(landing): Add hero section with CTA`
 
-8. **Record Task Completion:**
+7. **Record Task Completion:**
    - In the track's `plan.md`, update the completed task from `[~]` to `[x]` and append the first 7 characters of the commit hash
 
-9. **Commit Plan Update:**
+8. **Commit Plan Update:**
     - Stage the track's `plan.md`
     - Commit: `conductor(tracks): Mark task '<task name>' as complete`
 

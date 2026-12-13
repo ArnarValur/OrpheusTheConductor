@@ -35,8 +35,6 @@ These bind every write in this conductor. Everything else in this file is conven
 
 ## Task Workflow
 
-All tasks follow a strict 11-step lifecycle:
-
 ### Standard Task Workflow
 
 1. **Select Task:** Choose the next available task from the active track's `plan.md`, in order
@@ -46,7 +44,7 @@ All tasks follow a strict 11-step lifecycle:
 3. **Write Failing Tests (Red Phase):**
    - Create a new test file for the feature or bug fix
    - Write one or more unit tests that clearly define the expected behavior and acceptance criteria
-   - **CRITICAL:** Run the tests and confirm that they fail as expected. This is the "Red" phase of TDD. Do not proceed until you have failing tests
+   - Run the tests and confirm they fail for the expected reason before writing the code (the "Red" phase)
 
 4. **Implement to Pass Tests (Green Phase):**
    - Write the minimum amount of application code necessary to make the failing tests pass
@@ -82,8 +80,7 @@ All tasks follow a strict 11-step lifecycle:
    - Example: `feat(ui): Create basic HTML structure for calculator`
 
 9. **Record Task Completion in Plan:**
-    - **9.1:** In the track's `plan.md`, update the completed task from `[~]` to `[x]` and append the first 7 characters of the commit hash
-    - **9.2:** Write the updated content back to the track's `plan.md`
+    - In the track's `plan.md`, update the completed task from `[~]` to `[x]` and append the first 7 characters of the commit hash
 
 10. **Commit Plan Update:**
     - Stage the modified `plan.md`
@@ -112,31 +109,13 @@ All tasks follow a strict 11-step lifecycle:
    - Commit: `conductor(checkpoint): Checkpoint end of Phase X`
 
 5. **Record Phase Checkpoint SHA:**
-   - **5.1:** Get checkpoint commit hash: `git log -1 --format="%H"`
-   - **5.2:** In the track's `plan.md`, append `[checkpoint: <7-char-sha>]` to the completed phase heading
-   - **5.3:** Write the updated `plan.md`
+   - In the track's `plan.md`, append `[checkpoint: <7-char-sha>]` to the completed phase heading
 
 6. **Commit Plan Update:**
    - Stage the track's `plan.md`
    - Commit: `conductor(tracks): Mark phase '<PHASE NAME>' as complete`
 
 7. **Announce Completion:** Tell the user the phase is done — no sign-off step; the user speaks up if something is wrong
-
----
-
-## Quality Gates
-
-Before marking any task complete, verify:
-
-- [ ] All tests pass
-- [ ] Code coverage meets requirements (>80%)
-- [ ] Code follows project style guidelines (as defined in `code_styleguides/`)
-- [ ] All public functions/methods are documented
-- [ ] Type safety is enforced
-- [ ] No linting or static analysis errors
-- [ ] Works correctly on mobile (if applicable)
-- [ ] Documentation updated if needed
-- [ ] No security vulnerabilities introduced
 
 ---
 
@@ -182,7 +161,7 @@ A task is complete when:
 2. Unit tests written and passing (Red → Green → Refactor completed)
 3. Code coverage meets project requirements (>80%)
 4. Documentation complete (if applicable)
-5. Code passes all configured linting and static analysis checks
+5. Code follows `code_styleguides/` and passes all configured linting, type and static analysis checks
 6. Works on mobile (if applicable)
 7. Implementation notes added to the track's `plan.md`
 8. Changes committed with proper message
@@ -213,70 +192,3 @@ A task is complete when:
 # Run all pre-commit checks: format, lint, type check, tests
 # e.g., npm run check / make check
 ```
-
----
-
-## Testing Requirements
-
-### Unit Testing
-
-- Every module must have corresponding tests
-- Use appropriate test setup/teardown mechanisms
-- Mock external dependencies
-- Test both success and failure cases
-
-### Integration Testing
-
-- Test complete user flows
-- Verify database transactions
-- Test authentication and authorization
-- Check form submissions
-
-### Mobile Testing (if applicable)
-
-- Test touch interactions
-- Verify responsive layouts
-- Check performance on constrained networks
-
----
-
-## Code Review — Self-Review Checklist
-
-Before requesting review:
-
-1. **Functionality** — Feature works as specified, edge cases handled, error messages are user-friendly
-2. **Code Quality** — Follows style guide, DRY applied, clear naming, appropriate comments
-3. **Testing** — Unit tests comprehensive, integration tests pass, coverage adequate (>80%)
-4. **Security** — No hardcoded secrets, input validation present, injection prevented, XSS protection
-5. **Performance** — Queries optimized, images optimized, caching where needed
-
----
-
-## Deployment Workflow
-
-### Pre-Deployment Checklist
-
-- [ ] All tests passing
-- [ ] Coverage >80%
-- [ ] No linting errors
-- [ ] Mobile testing complete (if applicable)
-- [ ] Environment variables configured
-- [ ] Database migrations ready
-- [ ] Backup created
-
-### Deployment Steps
-
-1. Merge feature branch to main
-2. Tag release with version
-3. Push to deployment service
-4. Run database migrations
-5. Verify deployment
-6. Test critical paths
-7. Monitor for errors
-
-### Post-Deployment
-
-1. Monitor analytics
-2. Check error logs
-3. Gather user feedback
-4. Plan next iteration

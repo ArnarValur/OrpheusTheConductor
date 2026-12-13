@@ -227,4 +227,4 @@ Tell the user:
 
 ## Gotchas
 
-- **The one-liner's pointer must include the domain** — `→ tracks/{domain}/{track_id}/plan.md`. Boot and the drift watchdog follow that exact path; a pointer without the domain reads as a missing plan.
+- **The one-liner's pointer must include the domain** — `→ tracks/{domain}/{track_id}/plan.md`. Boot and the boot hook's drift check follow that exact path; a pointer without the domain reads as a missing plan.
