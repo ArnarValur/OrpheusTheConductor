@@ -24,7 +24,7 @@ Pure markdown and shell. No dependencies.
 | `/checkpoint` | Saves the session: updates state, logs what happened, merges to main, and updates this project's row on the fleet board. |
 | `/conductor-update` | Brings a project's conductor up to the latest Orpheus release as a pull request. Keeps the project's own rules; asks only about real conflicts. Boot shows a 🔔 line when one is out. |
 
-Plus **drift-watchdog**, a background agent that warns when the conductor falls out of date. It never edits files.
+Plus a **boot hook** that prints one line at session start, and warns when the conductor has fallen behind the code (unticked commits, finished tracks still listed as active, pulse or relay over their caps). Plain shell, read-only.
 
 ## The `conductor/` folder
 

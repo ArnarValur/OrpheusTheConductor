@@ -2,6 +2,13 @@
 
 Newest first. One entry per released version; the version matches `.claude-plugin/plugin.json`. Each release is tagged `v{version}` on `main`. Back-filled from commit subjects for 3.0.0 to 3.5.9.
 
+## 3.9.0 — 2026-12-13
+From an audit against Anthropic's harness and prompt anti-patterns (target: Claude Opus 5.5):
+- **drift-watchdog agent retired.** Its checks were fixed shell commands with fixed thresholds, so they now run as plain shell in the boot hook: code commits since the conductor was touched (3), finished or missing track plans, pulse over 72 lines, relay over 12 entries. Silent when nothing is off; no model call. A stale pulse and an oversized hot set stay `/conductor`'s Step 4 warnings. Reaches projects with the next `/conductor-init` refresh or `/conductor-update`.
+- **Light workflow template:** the "Plan Approach" step and the generic "verify it works / check for obvious regressions" lines are gone (current models plan and check unprompted); running the existing tests stays.
+- **Strict workflow template:** no `CRITICAL:` shout; the miscounted "11-step" line, the "write the plan back" micro-steps, the Quality Gates list (it disagreed with Definition of Done; style and type checks moved into Done), the self-review checklist, and the generic Testing Requirements and Deployment Workflow sections are gone. Projects keep their own deploy flow under Local rules.
+- Workflow templates reach new projects only; existing `workflow.md` files are project state and stay as they are.
+
 ## 3.8.3 — 2026-12-02
 - **Boot hook in project threads.** Verified: a repo's SessionStart hook fires only when the session opens inside that repo. claude.ai project threads open in the folder above the repos, so the hook stayed silent there. The script now boots the repo it lives in when the session folder holds no conductor, so one line in the project instructions (`for f in */.claude/hooks/conductor-boot.sh; do [ -f "$f" ] && bash "$f"; done`) boots every repo in a thread. `/conductor-init` Step 11c tells the human the line.
 - The boot script also reads an own-repo conductor (`pulse.md` at the repo root), and init copies it into a private conductor repo, which cloud sessions clone beside the code repo. Snapshots name their repo.
